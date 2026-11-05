@@ -1,16 +1,30 @@
-# Data provenance and restrictions
+# Data sources and provenance
 
-The original repository cites the historical LendingClub data mirror at:
-https://www.kaggle.com/datasets/wordsforthewise/lending-club
+## Primary dataset
 
-No original CSV or borrower-level data is distributed in this prepared project.
-The provided archival data contained only issue dates Oct-Dec 2015. Before
-publication, verify the original source, licensing/redistribution permissions,
-release snapshot date, and feature availability at underwriting time.
+The source for this project is the [Lending Club Loan Data collection on Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club), particularly `accepted_2007_to_2018Q4.csv.gz`.
 
-Place the original `accepted_2007_to_2018Q4.csv` locally under `data/`, or
-pass an absolute path using `--data`. This folder's CSV files are gitignored.
+The original analysis used a local subset with **121,746 records** issued between October and December 2015. The planned dataset migration will use the broader 2007–2018 collection and recheck its schema and loan-status coverage.
 
-Historical outcomes in this specific snapshot are incomplete. The baseline
-excludes unresolved loans; as a consequence it is not a deployable prospective
-credit underwriting predictor.
+The source dataset is not included in this repository. Dataset licensing, upstream provenance, release date, and redistribution rights will be documented before public release. Borrower-level records should not be committed to Git.
+
+## Local layout
+
+Store downloaded files locally under `data/raw/`:
+
+```text
+data/
+├── README.md
+└── raw/
+    └── accepted_2007_to_2018Q4.csv.gz
+```
+
+For the original v0.1 baseline, place its input CSV at a local path and pass that file path to `--data`. The broader `.csv.gz` source is intended for v0.2 ingestion and has **not** yet been validated against the baseline loader.
+
+## Validation record
+
+For each dataset version, record the source URL, access date, filename, SHA-256 hash, row count, schema summary, origination dates, outcome-status distribution, and known data restrictions. A label-maturity assessment is required before chronological modeling.
+
+## Key caveats
+
+Historical `loan_status` describes outcomes observed by a particular data snapshot. Recently issued loans may not have reached a final outcome. Excluding them can bias a study of default risk. Fields updated during servicing or repayment must not be used as origination-time predictors.
