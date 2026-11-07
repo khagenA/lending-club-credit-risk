@@ -6,6 +6,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from credit_risk.preprocessing import make_expanded_pipeline_preprocessor
+
 from .data import CATEGORICAL, NUMERIC
 
 
@@ -29,5 +31,22 @@ def make_pipeline() -> Pipeline:
         [
             ("preprocess", prep),
             ("classifier", LogisticRegression(max_iter=1500, solver="lbfgs")),
+        ]
+    )
+
+
+def make_expanded_model() -> Pipeline:
+    """Create an unfitted expanded-feature Logistic Regression model."""
+    return Pipeline(
+        steps=[
+            ("features", make_expanded_pipeline_preprocessor()),
+            (
+                "classifier",
+                LogisticRegression(
+                    max_iter=2000,
+                    class_weight="balanced",
+                    random_state=42,
+                ),
+            ),
         ]
     )
