@@ -20,6 +20,10 @@ from credit_risk.features import (
 from credit_risk.preprocessing import (
     make_expanded_pipeline_preprocessor,
 )
+from credit_risk.reporting import (
+    build_validation_report,
+    save_validation_report,
+)
 
 DATA_PATH = Path("data/processed/cohort_audit_v2.csv.gz")
 
@@ -110,13 +114,39 @@ def run_experiments(data_path=DATA_PATH):
 
 
 def main():
-    """Run all registered validation experiments."""
+    """Run validation experiments and save a structured report."""
     results = run_experiments()
 
     print("\nVALIDATION RESULTS (2013)")
     print(results.round(4).to_string(index=False))
 
-    print("\nValidation charged-off rate: 12.33% (reference for average precision)")
+    # Read split metadata without loading model features again.
+    split_data = pd.read_csv(
+        DATA_PATH,
+        compression="gzip",
+        usecols=["split", "target"],
+    )
+
+    train_count = int((split_data["split"] == "train").sum())
+    validation_count = int((split_data["split"] == "validation").sum())
+
+    validation_rate = split_data.loc[
+        split_data["split"] == "validation", "target"
+    ].mean()
+
+    report = build_validation_report(
+        results=results,
+        dataset_path=str(DATA_PATH),
+        train_count=train_count,
+        validation_count=validation_count,
+        validation_rate=float(validation_rate),
+    )
+
+    output_path = Path("reports/validation_results.json")
+    save_validation_report(report, output_path)
+
+    print(f"\nValidation charged-off rate: {validation_rate:.2%}")
+    print(f"Report saved to: {output_path}")
     print("2014 test data was not used for fitting or evaluation.")
 
 
