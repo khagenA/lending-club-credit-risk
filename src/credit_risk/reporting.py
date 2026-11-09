@@ -58,6 +58,9 @@ def build_validation_report(
                     "roc_auc": float(row["roc_auc"]),
                     "average_precision": float(row["average_precision"]),
                     "brier_score": float(row["brier_score"]),
+                    "overall_bias": float(row["overall_bias"]),
+                    "mean_absolute_bin_gap": float(row["mean_absolute_bin_gap"]),
+                    "max_absolute_bin_gap": float(row["max_absolute_bin_gap"]),
                 },
             }
         )

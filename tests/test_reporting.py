@@ -24,12 +24,18 @@ def test_build_validation_report(tmp_path):
                 "roc_auc": 0.62,
                 "average_precision": 0.18,
                 "brier_score": 0.11,
+                "overall_bias": 0.01,
+                "mean_absolute_bin_gap": 0.02,
+                "max_absolute_bin_gap": 0.03,
             },
             {
                 "experiment": "expanded_unweighted",
                 "roc_auc": 0.65,
                 "average_precision": 0.19,
                 "brier_score": 0.10,
+                "overall_bias": 0.01,
+                "mean_absolute_bin_gap": 0.02,
+                "max_absolute_bin_gap": 0.03,
             },
         ]
     )
@@ -58,6 +64,7 @@ def test_build_validation_report(tmp_path):
     assert report["environment"]["python"] == "3.13.12" or bool(
         report["environment"]["python"]
     )
+    assert expanded["metrics"]["overall_bias"] == 0.01
 
 
 def test_save_validation_report(tmp_path):

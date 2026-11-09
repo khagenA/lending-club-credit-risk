@@ -12,6 +12,7 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from credit_risk.calibration import evaluate_calibration
 from credit_risk.experiments import EXPERIMENTS
 from credit_risk.features import (
     select_engineered_baseline_features,
@@ -91,6 +92,11 @@ def run_experiments(data_path=DATA_PATH):
 
         # Validation records are transformed without refitting.
         probabilities = model.predict_proba(X_validation)[:, 1]
+        _, calibration_summary = evaluate_calibration(
+            y_validation,
+            probabilities,
+            n_bins=10,
+        )
 
         results.append(
             {
@@ -107,6 +113,9 @@ def run_experiments(data_path=DATA_PATH):
                     y_validation,
                     probabilities,
                 ),
+                "overall_bias": calibration_summary["overall_bias"],
+                "mean_absolute_bin_gap": calibration_summary["mean_absolute_bin_gap"],
+                "max_absolute_bin_gap": calibration_summary["max_absolute_bin_gap"],
             }
         )
 

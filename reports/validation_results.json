@@ -1,6 +1,6 @@
 {
   "report_type": "chronological_validation",
-  "created_at_utc": "2026-11-09T15:19:38.713543+00:00",
+  "created_at_utc": "2026-11-09T16:16:54.683968+00:00",
   "dataset": "data\\processed\\cohort_audit_v2.csv.gz",
   "dataset_sha256": "c1582977a14cba40afb7205ce63cf29722ad8c1dfb4d13e2c9e0c2c1e507a2c0",
   "environment": {
@@ -30,7 +30,10 @@
       "metrics": {
         "roc_auc": 0.6254042406960858,
         "average_precision": 0.18022632415089368,
-        "brier_score": 0.10627673899276283
+        "brier_score": 0.10627673899276283,
+        "overall_bias": 0.01976877411911425,
+        "mean_absolute_bin_gap": 0.02010092408597671,
+        "max_absolute_bin_gap": 0.030536371667306023
       }
     },
     {
@@ -41,7 +44,10 @@
       "metrics": {
         "roc_auc": 0.6248961845257252,
         "average_precision": 0.18002218454247904,
-        "brier_score": 0.25114345927532666
+        "brier_score": 0.25114345927532666,
+        "overall_bias": 0.37489170458917226,
+        "mean_absolute_bin_gap": 0.3748928517833917,
+        "max_absolute_bin_gap": 0.42943718736288894
       }
     },
     {
@@ -52,7 +58,10 @@
       "metrics": {
         "roc_auc": 0.6465044204201165,
         "average_precision": 0.1942564225668697,
-        "brier_score": 0.10526511634049655
+        "brier_score": 0.10526511634049655,
+        "overall_bias": 0.016309292490774188,
+        "mean_absolute_bin_gap": 0.016309329042961618,
+        "max_absolute_bin_gap": 0.028037637621601275
       }
     },
     {
@@ -63,7 +72,10 @@
       "metrics": {
         "roc_auc": 0.6458937343047215,
         "average_precision": 0.19305554642358747,
-        "brier_score": 0.24171514167080313
+        "brier_score": 0.24171514167080313,
+        "overall_bias": 0.361046930569624,
+        "mean_absolute_bin_gap": 0.3610477069367529,
+        "max_absolute_bin_gap": 0.460557962609728
       }
     }
   ]
