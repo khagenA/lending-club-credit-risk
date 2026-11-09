@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from credit_risk.reporting import (
+    build_calibration_report,
     build_validation_report,
     calculate_sha256,
     get_environment_info,
@@ -124,3 +125,52 @@ def test_get_environment_info():
     }
 
     assert all(isinstance(version, str) and version for version in info.values())
+
+
+def test_build_calibration_report(tmp_path):
+    dataset = tmp_path / "sample.csv.gz"
+    dataset.write_bytes(b"sample calibration dataset")
+
+    results = pd.DataFrame(
+        {
+            "method": ["uncalibrated", "sigmoid", "isotonic"],
+            "roc_auc": [0.64, 0.64, 0.63],
+            "average_precision": [0.19, 0.19, 0.18],
+            "brier_score": [0.106, 0.105, 0.106],
+            "overall_bias": [0.03, 0.01, 0.01],
+            "mean_absolute_bin_gap": [0.03, 0.01, 0.02],
+            "max_absolute_bin_gap": [0.06, 0.02, 0.04],
+        }
+    )
+
+    report = build_calibration_report(
+        results=results,
+        dataset_path=dataset,
+        model_count=23209,
+        calibration_count=20261,
+        validation_count=100422,
+    )
+
+    assert report["report_type"] == "chronological_calibration"
+    assert report["dataset_sha256"] == calculate_sha256(dataset)
+    assert report["model_fitting"]["records"] == 23209
+    assert report["calibration"]["records"] == 20261
+    assert report["validation"]["records"] == 100422
+    assert report["test"]["evaluated"] is False
+    assert len(report["experiments"]) == 3
+
+
+def test_calibration_report_requires_all_methods(tmp_path):
+    dataset = tmp_path / "sample.csv.gz"
+    dataset.write_bytes(b"sample")
+
+    results = pd.DataFrame({"method": ["uncalibrated", "sigmoid"]})
+
+    with pytest.raises(ValueError, match="all three methods"):
+        build_calibration_report(
+            results=results,
+            dataset_path=dataset,
+            model_count=23209,
+            calibration_count=20261,
+            validation_count=100422,
+        )
