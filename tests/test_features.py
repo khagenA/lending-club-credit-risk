@@ -128,3 +128,59 @@ def test_expanded_features_allow_missing_values():
     assert result.shape == (1, 16)
     assert pd.isna(result["revol_util"].iloc[0])
     assert pd.isna(result["emp_length"].iloc[0])
+
+
+def test_expanded_features_reject_invalid_numeric_values():
+    data = pd.DataFrame(
+        {
+            "loan_amnt": [10000],
+            "annual_inc": [60000],
+            "dti": [15.0],
+            "fico_range_low": [690],
+            "fico_range_high": [694],
+            "issue_d": ["Jan-2014"],
+            "earliest_cr_line": ["Jan-2005"],
+            "revol_util": ["invalid"],
+            "revol_bal": [5000],
+            "open_acc": [7],
+            "total_acc": [15],
+            "delinq_2yrs": [0],
+            "inq_last_6mths": [1],
+            "pub_rec": [0],
+            "emp_length": ["5 years"],
+            "home_ownership": ["RENT"],
+            "purpose": ["debt_consolidation"],
+        }
+    )
+
+    with pytest.raises((ValueError, TypeError)):
+        select_expanded_features(data)
+
+
+def test_expanded_features_preserve_genuine_missing_numeric_values():
+    data = pd.DataFrame(
+        {
+            "loan_amnt": [10000],
+            "annual_inc": [60000],
+            "dti": [15.0],
+            "fico_range_low": [690],
+            "fico_range_high": [694],
+            "issue_d": ["Jan-2014"],
+            "earliest_cr_line": ["Jan-2005"],
+            "revol_util": [None],
+            "revol_bal": [5000],
+            "open_acc": [7],
+            "total_acc": [15],
+            "delinq_2yrs": [0],
+            "inq_last_6mths": [1],
+            "pub_rec": [0],
+            "emp_length": ["5 years"],
+            "home_ownership": ["RENT"],
+            "purpose": ["debt_consolidation"],
+        }
+    )
+
+    result = select_expanded_features(data)
+
+    assert pd.isna(result["revol_util"].iloc[0])
+    assert result.shape == (1, 16)

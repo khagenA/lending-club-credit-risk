@@ -108,7 +108,7 @@ def select_expanded_features(data: pd.DataFrame) -> pd.DataFrame:
     for column in sorted(additional_numeric):
         features[column] = pd.to_numeric(
             data[column],
-            errors="coerce",
+            errors="raise",
         )
 
     for column in EXPANDED_CATEGORICAL_FEATURES:
