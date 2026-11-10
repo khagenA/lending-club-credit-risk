@@ -20,13 +20,40 @@ Version 0.1 uses logistic regression with preprocessing inside a scikit-learn pi
 
 The allowlist removes known servicing/outcome fields, but it is **not proof** that all selected predictors were available at origination. A field-by-field time-availability audit remains necessary.
 
-## Open technical risks
+## Version 0.2 follow-up
 
-- **Selection and censoring:** Filtering to final outcomes may overrepresent earlier-resolving loans.
-- **Temporal generalization:** The initial split does not simulate later origination cohorts.
-- **Prediction time:** The model does not yet specify a fixed outcome horizon or as-of date.
-- **Data provenance:** Dataset snapshot, rights, and version checks are incomplete.
-- **Responsible use:** Calibration, subgroup behavior, fairness, and operational constraints need assessment.
-- **Security:** The repository's commit history must be inspected before public release.
+Version 0.2 addresses several issues identified during the original audit.
+
+The expanded analysis uses 306,462 resolved, 36-month loans issued between 2012 and 2014.
+
+The implementation includes:
+
+- Explicit baseline and expanded feature allowlists.
+- Strict numeric validation and tests for prohibited predictors.
+- Training-only preprocessing inside scikit-learn pipelines.
+- Chronological training (2012), validation (2013), and reserved test (2014) partitions.
+- Logistic Regression comparisons using six and sixteen predictors.
+- Separate chronological fitting and calibration partitions for sigmoid and isotonic calibration.
+- Structured JSON reports containing model metrics, dataset checksums, and software versions.
+- Automated tests covering extraction, validation, preprocessing, modeling, calibration, and reporting.
+
+These improvements address several software and evaluation weaknesses found in the original work. They do not eliminate all statistical or methodological limitations.
+
+The 2014 test cohort has not been used for final model evaluation.
+
+The retrospective resolved-outcome target remains unchanged. A prospective fixed-horizon default prediction task would require a different cohort definition and outcome-observation protocol.
+
+## Remaining technical risks
+
+- **Selection and censoring:** Restricting the dataset to resolved loans creates potential outcome-selection bias. This has not been eliminated.
+- **Prediction time:** The study approximates origination-time information, but the exact availability of every selected feature at underwriting has not been fully verified.
+- **Outcome definition:** The current target represents eventual charge-off rather than default within a fixed observation horizon.
+- **Temporal generalization:** Chronological validation improves the evaluation design, but changes in borrower populations and lending conditions remain relevant.
+- **Probability calibration:** Sigmoid calibration improved probability accuracy on the 2013 validation cohort. Stability across additional periods has not been established.
+- **Data provenance:** Dataset checksums and software versions are recorded. Source licensing, redistribution rights, and broader provenance documentation require review.
+- **Responsible use:** Subgroup performance, fairness, model stability, and operational suitability have not been established.
+- **Security:** The repository's complete commit history should be reviewed before public release.
+
+Version 0.2 remains a reproducible historical modeling study rather than a validated underwriting system.
 
 No results from unrelated draft implementations have been treated as verified experiments.

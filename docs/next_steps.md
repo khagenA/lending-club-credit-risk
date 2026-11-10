@@ -1,51 +1,95 @@
 # Development roadmap
 
-This roadmap records planned technical milestones for the LendingClub credit-risk study. Features listed as planned are not part of the current baseline.
+This roadmap tracks the progress of my LendingClub credit-risk project, from the original baseline to a reproducible research and portfolio release.
+
+The project currently uses a retrospective resolved-loan classification task. A prospective fixed-horizon default prediction model remains a separate research goal.
 
 ## v0.1 — Reproducible baseline
 
-**Implemented:** Python package, resolved-loan target mapping, candidate origination-feature allowlist, training-only preprocessing, logistic regression, initial metrics, and four unit tests.
+**Status: Completed**
 
-**Verified locally:** Four tests passed and Ruff lint/format checks passed on Windows with Python 3.13.12. The initial metrics were reported from a separate local run on the historical 2015 Q4 dataset.
+Implemented a Python package with binary outcome mapping, an explicit feature allowlist, training-only preprocessing, Logistic Regression, and an initial stratified random train/test split.
 
-## v0.2 — Data provenance and validation
+The original experiment used a historical 2015 Q4 loan subset. Four automated tests passed during the initial implementation.
 
-- Obtain and fingerprint the accepted-loan 2007–2018 dataset.
-- Add memory-conscious data loading and schema validation.
-- Measure missingness, duplicates, origination-date coverage, and loan-status distributions.
-- Audit fields for origination-time availability and outcome leakage.
-- Investigate observation cutoffs and loan-outcome maturity.
+The initial model results are retained as historical reference results, not as out-of-time performance estimates.
 
-**Acceptance evidence:** Validation reports and automated tests on the chosen dataset version.
+## v0.2 — Historical data pipeline and chronological modeling
+
+**Status: Implemented; final review pending**
+
+Completed:
+
+- Obtained and fingerprinted the historical accepted-loan dataset covering 2007–2018.
+- Added memory-conscious extraction, profiling, schema validation, and cohort checks.
+- Created a modeling cohort of 306,462 resolved, 36-month loans issued between 2012 and 2014.
+- Implemented explicit baseline and expanded feature allowlists.
+- Added strict numeric validation and feature-engineering tests.
+- Built training-only numerical and categorical preprocessing pipelines.
+- Compared six-feature and sixteen-feature Logistic Regression models.
+- Implemented chronological training and validation experiments.
+- Evaluated unweighted and class-balanced configurations.
+- Added sigmoid and isotonic probability calibration experiments using separate chronological partitions.
+- Generated JSON reports containing evaluation metrics, dataset checksums, and software environment information.
+- Documented the modeling assumptions and known limitations.
+- Verified 65 automated tests locally.
+
+Remaining before finalizing Version 0.2:
+
+- Complete the feature-timing and methodological review.
+- Confirm that the README and experiment instructions are consistent with the implementation.
+- Review the feature branch and merge the verified work into `develop`.
+
+The 2014 cohort remains reserved for final held-out evaluation.
 
 ## v0.3 — Exploratory analysis
 
-- Revisit the useful EDA from my original notebooks.
-- Plot vintage composition, class rates, distributions, missingness, and potential drift.
-- Document sample restrictions and avoid using outcome-derived variables as predictors.
+**Status: Planned**
 
-**Acceptance evidence:** Reproducible notebook and reviewed visualizations.
+- Revisit useful exploratory analysis from the original notebooks.
+- Examine origination-year composition and outcome distributions.
+- Explore borrower and credit characteristics.
+- Investigate missingness, outliers, cohort shifts, and potential data drift.
+- Create reproducible visualizations without using post-origination variables as predictors.
+- Document the impact of sample restrictions on the analysis.
 
-## v0.4 — Modeling and evaluation
+**Acceptance evidence:** Reproducible EDA notebook, reviewed visualizations, and documented findings.
 
-- Define a prediction point and defensible outcome horizon.
-- Use chronological training, validation, and test cohorts where the data allows.
-- Compare logistic regression with justified nonlinear baselines.
-- Evaluate ranking, calibration, threshold trade-offs, and relevant subgroups.
+## v0.4 — Advanced modeling and evaluation
 
-**Acceptance evidence:** Reproducible experiment configuration, results, and limitations.
+**Status: Partially explored in v0.2; further work planned**
 
-## v0.5 — Engineering
+- Verify the availability of candidate features at the intended prediction point.
+- Investigate a fixed prediction horizon and appropriate outcome-maturity rules.
+- Reassess cohort construction to address outcome-selection and censoring concerns.
+- Compare Logistic Regression with justified nonlinear baseline models.
+- Examine model interpretation, temporal stability, and subgroup performance.
+- Evaluate calibration and threshold trade-offs using a finalized protocol.
+- Conduct the final held-out evaluation only after model selection is complete.
 
-- Strengthen tests, dependency reproducibility, and GitHub Actions.
-- Document inference contracts and data validation.
-- Consider a demonstration API only after the modeling assumptions are validated.
+**Acceptance evidence:** A defensible prediction protocol, reproducible experiments, reviewed metrics, and documented limitations.
 
-**Acceptance evidence:** Passing CI and a documented local reproduction path.
+## v0.5 — Engineering and reproducibility
+
+**Status: Partially implemented; further work planned**
+
+- Strengthen dependency reproducibility and environment validation.
+- Add GitHub Actions for automated testing and linting.
+- Document data-processing and inference contracts.
+- Improve logging, configuration management, and experiment artifact handling.
+- Verify reproducibility from a fresh clone and environment.
+- Consider a demonstration API only if the modeling assumptions justify it.
+
+**Acceptance evidence:** Passing CI, verified setup instructions, and a documented end-to-end reproduction process.
 
 ## v1.0 — Portfolio release
 
-- Finalize README, methodology, results, limitations, and project attribution.
-- Verify dataset rights, privacy, dependency licenses, and Git history.
-- Prepare a Kaggle notebook grounded in the same verified workflow.
-- Publish only after a final code and documentation review.
+**Status: Planned**
+
+- Finalize README, methodology, results, and limitations.
+- Review source-data provenance and redistribution rights.
+- Review dependencies, privacy considerations, and Git history.
+- Prepare a Kaggle notebook based on the verified implementation.
+- Complete the final code, documentation, and reproducibility review before public release.
+
+The project remains a research and portfolio demonstration. It is not a validated system for real lending decisions.

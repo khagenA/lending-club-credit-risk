@@ -4,25 +4,80 @@
 
 ## Overview
 
-This project revisits my first machine learning study: predicting repayment outcomes from historical LendingClub loans. I am rebuilding the analysis as a reproducible Python project, with a stronger emphasis on data leakage, model evaluation, and clear documentation.
+This project revisits my first machine learning study: predicting repayment outcomes from historical LendingClub loans. I am rebuilding the analysis as a reproducible Python project, with a stronger emphasis on data leakage, chronological evaluation, probability calibration, and clear documentation.
 
-The current baseline distinguishes loans marked **Fully Paid** from those marked **Charged Off**. This is a *retrospective, resolved-loan classification task*, not an estimate of default probability for all new applicants. The longer-term aim is to evaluate credit risk at a defined point in time using appropriately matured loan outcomes.
+The classification task distinguishes historical loans marked **Fully Paid** from those marked **Charged Off**.
 
-## Current scope
+This is a retrospective, resolved-loan classification study, not an estimate of default probability for all new applicants. A longer-term goal is to investigate credit risk at a defined prediction point using appropriately matured loan outcomes.
 
-The initial dataset is a historical subset of loans issued in **October–December 2015**. The pipeline:
+## Current scope — v0.2
 
-- Selects resolved loans and maps `Fully Paid` to 0 and `Charged Off` to 1.
-- Uses a defined set of borrower and loan attributes rather than automatically including all available columns.
-- Fits imputation, categorical encoding, and scaling inside a scikit-learn pipeline on training data only.
-- Trains a logistic regression baseline and evaluates it on a stratified 20% holdout.
-- Includes unit tests for input validation and preprocessing behavior.
+Version 0.2 expands the original baseline into a more structured machine learning workflow.
 
-The current random holdout is useful as a baseline but **does not measure performance on later lending vintages**. Filtering to resolved loans can introduce selection bias. The feature allowlist still needs a field-by-field audit for availability at loan origination.
+The analysis uses historical LendingClub accepted-loan data, with a modeling cohort restricted to:
 
-## Baseline results
+- Loans issued between 2012 and 2014
+- 36-month loan terms
+- Final outcomes of Fully Paid or Charged Off
 
-The following results were recorded in the initial local experiment on the 2015 Q4 subset and should be independently reproduced before being used for comparisons:
+The resulting cohort contains **306,462 loans**, including 40,596 charged-off loans.
+
+The current pipeline:
+
+- Extracts and validates the historical modeling cohort.
+- Uses explicit feature allowlists to reduce leakage risk.
+- Compares a six-feature numerical baseline with a 16-feature expanded model.
+- Fits imputation, scaling, and categorical encoding using training observations only.
+- Evaluates Logistic Regression using chronological train and validation partitions.
+- Compares unweighted and class-balanced configurations.
+- Evaluates sigmoid and isotonic probability calibration using a separate chronological calibration partition.
+- Produces structured JSON reports with dataset checksums, experiment settings, and software versions.
+- Includes 65 automated tests covering data processing, feature selection, preprocessing, modeling, calibration, and reporting.
+
+### Chronological evaluation
+
+| Partition | Origination year | Loans |
+|---|---|---:|
+| Training | 2012 | 43,470 |
+| Validation | 2013 | 100,422 |
+| Held-out test | 2014 | 162,570 |
+
+The 2014 test partition is reserved for final evaluation after model selection and methodology review.
+
+## Version 0.2 validation results
+
+Four Logistic Regression configurations were evaluated on the 2013 validation cohort.
+
+| Model | ROC-AUC | Average precision | Brier score |
+|---|---:|---:|---:|
+| Baseline, unweighted | 0.6254 | 0.1802 | 0.1063 |
+| Baseline, balanced | 0.6249 | 0.1800 | 0.2511 |
+| Expanded, unweighted | **0.6465** | **0.1943** | **0.1053** |
+| Expanded, balanced | 0.6459 | 0.1931 | 0.2417 |
+
+The expanded, unweighted model achieved the best validation results among these configurations.
+
+### Probability calibration
+
+A separate experiment fitted the expanded classifier on January–August 2012, used September–December 2012 for calibration, and evaluated the alternatives on 2013 data.
+
+| Method | ROC-AUC | Brier score | Calibration bias |
+|---|---:|---:|---:|
+| Uncalibrated | 0.6412 | 0.1063 | +2.90 pp |
+| Sigmoid | 0.6412 | **0.1053** | +0.69 pp |
+| Isotonic | 0.6404 | 0.1054 | +0.69 pp |
+
+Sigmoid calibration improved probability accuracy in this experiment while preserving the reported ranking performance.
+
+The calibration experiment uses a smaller classifier-training sample than the main model comparison, so its results are evaluated separately.
+
+These findings are historical validation results, not evidence of production-ready credit-risk prediction.
+
+## Initial baseline — v0.1
+
+The initial study used a historical subset of loans issued during October–December 2015 and an 80/20 stratified random train/test split.
+
+The original local experiment reported:
 
 | Metric | Initial value |
 |---|---:|
@@ -33,11 +88,15 @@ The following results were recorded in the initial local experiment on the 2015 
 | Average precision | 0.4112 |
 | Brier score | 0.1410 |
 
-These figures are not prospective underwriting performance estimates. See [Methodology and limitations](docs/methodology.md).
+These results should be independently reproduced from the final committed environment.
+
+They are retained as part of the project's development history and are **not directly comparable** with Version 0.2 because the datasets and evaluation strategies differ.
 
 ## Technology
 
 Python, pandas, NumPy, scikit-learn, Matplotlib, pytest, Ruff, and Git.
+
+The Version 0.2 experiments were verified with Python 3.13.12, pandas 2.3.3, and scikit-learn 1.9.1.
 
 ## Repository structure
 
@@ -49,18 +108,40 @@ lending-club-credit-risk/
 │   ├── audit.md
 │   ├── methodology.md
 │   └── next_steps.md
+├── reports/
+│   ├── data_profile.json
+│   ├── validation_results.json
+│   └── calibration_results.json
 ├── src/credit_risk/
+│   ├── calibration.py
+│   ├── calibration_experiment.py
+│   ├── cohort.py
 │   ├── data.py
+│   ├── experiment_runner.py
+│   ├── experiments.py
+│   ├── extraction.py
+│   ├── feature_policy.py
+│   ├── features.py
 │   ├── model.py
-│   └── train.py
+│   ├── preprocessing.py
+│   ├── profiling.py
+│   ├── reporting.py
+│   ├── train.py
+│   └── validation.py
 ├── tests/
 ├── pyproject.toml
 └── README.md
 ```
 
-## Reproduce the baseline
+Raw and processed loan-level datasets are excluded from version control.
 
-Use **Python 3.10+**. From the repository root:
+## Reproducing Version 0.2
+
+The experiments were developed using Python 3.13.12. Other compatible environments may work but have not been verified to produce identical results.
+
+### 1. Create the environment
+
+From the repository root:
 
 ```bash
 python -m venv .venv
@@ -72,33 +153,91 @@ Activate the environment:
 - **Windows (PowerShell):** `.venv\Scripts\Activate.ps1`
 - **macOS / Linux:** `source .venv/bin/activate`
 
-Then install and test:
+Install the project and development dependencies:
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -v
-python -m ruff check src tests
 ```
 
-Obtain the historical CSV separately, as explained in [data/README.md](data/README.md). Run the baseline against the **original 2015 Q4 subset**:
+### 2. Run quality checks
 
 ```bash
-python -m credit_risk.train --data data/raw/accepted_2007_to_2018Q4.csv
+python -m ruff check src tests
+python -m ruff format --check src tests
+python -m pytest -q
 ```
 
-The script writes `metrics.json` and a precision-recall plot to `reports/latest/` by default. The run command above has not yet been verified on the expanded 2007–2018 dataset; that migration requires additional validation.
+The current Version 0.2 implementation has 65 passing automated tests.
+
+### 3. Prepare the historical dataset
+
+Obtain the historical LendingClub accepted-loan dataset separately, following [data/README.md](data/README.md).
+
+The Version 0.2 extraction uses:
+
+`data/raw/accepted_2007_to_2018Q4.csv.gz`
+
+Generate the expanded modeling cohort:
+
+```bash
+python -m credit_risk.extraction \
+  --data data/raw/accepted_2007_to_2018Q4.csv.gz \
+  --output data/processed/cohort_audit_v2.csv.gz \
+  --chunksize 50000
+```
+
+The expected cohort contains 306,462 loans.
+
+The expanded cohort used for the recorded experiments has SHA-256:
+
+`c1582977a14cba40afb7205ce63cf29722ad8c1dfb4d13e2c9e0c2c1e507a2c0`
+
+A matching checksum helps verify dataset consistency.
+
+### 4. Run chronological validation
+
+```bash
+python -m credit_risk.experiment_runner
+```
+
+This fits the baseline and expanded model configurations on the 2012 training cohort and evaluates them on 2013 validation data.
+
+Results are saved to:
+
+`reports/validation_results.json`
+
+### 5. Run probability calibration experiments
+
+```bash
+python -m credit_risk.calibration_experiment
+```
+
+This compares uncalibrated, sigmoid-calibrated, and isotonic-calibrated predictions using separate chronological model-fitting and calibration partitions.
+
+Results are saved to:
+
+`reports/calibration_results.json`
+
+The 2014 test cohort is not evaluated by these experiment commands.
 
 ## Development direction
 
-The next release expands coverage across historical LendingClub loan vintages, adds data provenance and schema checks, investigates outcome maturity, and designs a chronological evaluation. Model comparisons, interpretation, and a polished Kaggle notebook will follow after those foundations are verified.
+The next stage focuses on reviewing feature availability at origination, the limitations of resolved-outcome selection, and the final model-selection protocol.
 
-For details, see [Project audit](docs/audit.md) and [Development roadmap](docs/next_steps.md).
+Additional work includes the held-out evaluation, model interpretation, stability checks, and a supporting Kaggle notebook.
+
+The intention is to keep the analysis reproducible while making the modeling assumptions and limitations explicit.
+
+For details, see [Methodology and limitations](docs/methodology.md), [Project audit](docs/audit.md), and [Development roadmap](docs/next_steps.md).
 
 ## Use and limitations
 
 This repository documents an experimental machine learning study. It is **not a validated credit underwriting system** and should not be used to make real lending decisions.
 
+The models are trained on historical resolved loans, with incomplete verification of feature availability at the actual underwriting decision. The results should not be interpreted as prospective default-risk estimates.
+
 ## Author
 
-**Khagendra Adhikari, PhD**  
+**Khagendra Adhikari, PhD**
+
 [GitHub](https://github.com/khagenA) · [LinkedIn](https://www.linkedin.com/in/khagendra-adhikari/)
