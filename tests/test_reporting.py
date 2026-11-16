@@ -192,6 +192,7 @@ def test_build_final_evaluation_report_requires_frozen_candidate(tmp_path):
                 "experiment": "expanded_unweighted",
                 "train_records": 24,
                 "test_records": 12,
+                "test_prevalence": 0.25,
                 "average_precision": 0.8,
                 "roc_auc": 0.9,
                 "brier_score": 0.1,
@@ -225,6 +226,7 @@ def test_build_final_evaluation_report_requires_frozen_candidate(tmp_path):
         "records": 24,
     }
     assert report["test"]["records"] == 12
+    assert report["test"]["prevalence"] == 0.25
     assert report["features"]["names"] == list(EXPANDED_FEATURES)
     assert report["features"]["numeric"] == list(EXPANDED_NUMERIC_FEATURES)
     assert report["features"]["categorical"] == list(EXPANDED_CATEGORICAL_FEATURES)

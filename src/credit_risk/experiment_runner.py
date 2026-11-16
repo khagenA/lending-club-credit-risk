@@ -158,6 +158,7 @@ def evaluate_final_candidate(data: pd.DataFrame) -> tuple[pd.DataFrame, Pipeline
                 "experiment": config.name,
                 "train_records": len(y_train),
                 "test_records": len(y_test),
+                "test_prevalence": calibration_summary["actual_rate"],
                 "roc_auc": roc_auc_score(y_test, probabilities),
                 "average_precision": average_precision_score(y_test, probabilities),
                 "brier_score": brier_score_loss(y_test, probabilities),

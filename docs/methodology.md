@@ -136,7 +136,7 @@ The best-performing configuration among these four on 2013 validation data was e
 | Brier score | 0.1053 |
 | Overall calibration bias | +1.63 percentage points |
 
-These are validation results, not final held-out test results.
+These 2013 results informed model selection; they are not an independent final performance estimate. The frozen 2014 out-of-time results are reported below.
 
 ## Probability calibration experiment
 
@@ -174,4 +174,21 @@ I fit the model and all learned preprocessing on all 2012 training records. The 
 
 The classifier uses the existing `expanded_unweighted` configuration: scikit-learn Logistic Regression with `max_iter=2000`, `class_weight=None`, and `random_state=42` (default solver). I do not calibrate the final candidate, optimize a classification threshold, or fit on 2013. I report probability-based metrics and calibration diagnostics.
 
-After freezing this procedure, I evaluate this fitted 2012 model once on 2014. The result remains an estimate for resolved loans in this historical cohort, with potential outcome-selection bias, temporal shift, and incomplete verification of feature availability at underwriting. It is not prospective default risk for all originated loans.
+I evaluated the frozen 2012 model once on 2014. The result remains an estimate for resolved loans in this historical cohort, with potential outcome-selection bias, temporal shift, and incomplete verification of feature availability at underwriting. It is not prospective default risk for all originated loans.
+
+## Version 0.4 final out-of-time results
+
+I evaluated the frozen expanded, unweighted Logistic Regression once on the 2014 test cohort. The model was trained on 43,470 loans from 2012; the test cohort contains 162,570 loans. The charged-off prevalence was 12.33% in 2013 validation and 13.73% in the 2014 test cohort.
+
+| Metric | 2013 validation | 2014 out-of-time |
+|---|---:|---:|
+| Average Precision | 0.1943 | 0.2105 |
+| ROC-AUC | 0.6465 | 0.6439 |
+| Brier score | 0.1053 | 0.1150 |
+| Overall calibration bias | +1.63 pp | +0.76 pp |
+| Mean absolute calibration-bin gap | 1.63 pp | 0.88 pp |
+| Maximum absolute calibration-bin gap | 2.80 pp | 2.47 pp |
+
+Average Precision increased on the 2014 cohort, whose charged-off prevalence was higher. Since Average Precision depends on class prevalence, I do not treat this change by itself as evidence of better discrimination. ROC-AUC was nearly unchanged, indicating similar ranking discrimination across the two cohorts. The higher 2014 Brier score indicates worse overall probability accuracy. Calibration bias and equal-frequency-bin gaps were smaller in 2014, so the calibration diagnostics do not move in lockstep with the Brier score.
+
+Both evaluations cover only loans with resolved outcomes. The 2014 metrics therefore remain subject to outcome-selection bias and historical cohort shifts. Feature availability at the actual underwriting point is also not fully verified. I do not interpret these results as prospective default-risk estimates.

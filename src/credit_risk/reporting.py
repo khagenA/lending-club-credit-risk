@@ -226,6 +226,7 @@ def build_final_evaluation_report(
         "test": {
             "year": 2014,
             "records": int(row["test_records"]),
+            "prevalence": float(row["test_prevalence"]),
             "primary_metric": "average_precision",
             "secondary_metrics": [
                 "roc_auc",

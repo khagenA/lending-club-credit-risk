@@ -1,0 +1,112 @@
+{
+  "report_type": "final_out_of_time_evaluation",
+  "created_at_utc": "2026-11-16T13:58:50.150319+00:00",
+  "dataset": "data/processed/cohort_audit_v2.csv.gz",
+  "dataset_sha256": "c1582977a14cba40afb7205ce63cf29722ad8c1dfb4d13e2c9e0c2c1e507a2c0",
+  "environment": {
+    "python": "3.13.12",
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.9.1"
+  },
+  "model": {
+    "name": "expanded_unweighted",
+    "estimator": "LogisticRegression",
+    "training_year": 2012,
+    "training_partition": "train",
+    "feature_set": "expanded",
+    "class_weight": null,
+    "max_iter": 2000,
+    "random_state": 42,
+    "solver": "lbfgs",
+    "calibration": "none"
+  },
+  "training": {
+    "year": 2012,
+    "partition": "train",
+    "records": 43470
+  },
+  "features": {
+    "names": [
+      "loan_amnt",
+      "annual_inc",
+      "dti",
+      "fico_range_low",
+      "fico_range_high",
+      "credit_history_months",
+      "revol_util",
+      "revol_bal",
+      "open_acc",
+      "total_acc",
+      "delinq_2yrs",
+      "inq_last_6mths",
+      "pub_rec",
+      "emp_length",
+      "home_ownership",
+      "purpose"
+    ],
+    "numeric": [
+      "loan_amnt",
+      "annual_inc",
+      "dti",
+      "fico_range_low",
+      "fico_range_high",
+      "credit_history_months",
+      "revol_util",
+      "revol_bal",
+      "open_acc",
+      "total_acc",
+      "delinq_2yrs",
+      "inq_last_6mths",
+      "pub_rec"
+    ],
+    "categorical": [
+      "emp_length",
+      "home_ownership",
+      "purpose"
+    ]
+  },
+  "preprocessing": {
+    "numeric": {
+      "imputation": "median",
+      "scaling": "standard"
+    },
+    "categorical": {
+      "imputation": "constant Missing category",
+      "encoding": "one-hot",
+      "unknown_categories": "ignore"
+    }
+  },
+  "test": {
+    "year": 2014,
+    "records": 162570,
+    "prevalence": 0.13726394783785445,
+    "primary_metric": "average_precision",
+    "secondary_metrics": [
+      "roc_auc",
+      "brier_score",
+      "overall_bias",
+      "mean_absolute_bin_gap",
+      "max_absolute_bin_gap"
+    ],
+    "calibration_diagnostics": {
+      "bins": 10,
+      "strategy": "equal-frequency quantile"
+    },
+    "threshold_optimization": false,
+    "metrics": {
+      "average_precision": 0.21050848757152457,
+      "roc_auc": 0.6439401463738629,
+      "brier_score": 0.1149881790348777,
+      "overall_bias": 0.007602621783718316,
+      "mean_absolute_bin_gap": 0.008786408934358138,
+      "max_absolute_bin_gap": 0.024742798878297168
+    }
+  },
+  "limitations": [
+    "Resolved-outcome selection may bias observed loan outcomes.",
+    "Historical cohort and lending conditions may shift over time.",
+    "Feature availability at underwriting has not been fully verified.",
+    "This is retrospective resolved-loan classification, not prospective default prediction."
+  ]
+}

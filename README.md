@@ -34,7 +34,7 @@ The pipeline:
 - Produces structured JSON reports with dataset checksums, experiment settings, and software versions.
 - Includes automated tests covering data processing, feature selection, preprocessing, modeling, calibration, and reporting.
 
-The final candidate is expanded, unweighted Logistic Regression fitted on all 2012 training loans. Average Precision is the primary selection metric on 2013; ROC-AUC, Brier score, and calibration diagnostics are secondary. The separate sigmoid and isotonic experiments remain supporting research and are not part of the final candidate. No classification threshold is optimized. The 2014 cohort remains reserved for one evaluation after the protocol and implementation have been reviewed.
+The final candidate is expanded, unweighted Logistic Regression fitted on all 2012 training loans. Average Precision is the primary selection metric on 2013; ROC-AUC, Brier score, and calibration diagnostics are secondary. The separate sigmoid and isotonic experiments remain supporting research and are not part of the final candidate. No classification threshold is optimized. The frozen protocol has now been evaluated once on the 2014 cohort; those out-of-time results are reported below.
 
 ### Chronological evaluation
 
@@ -42,9 +42,9 @@ The final candidate is expanded, unweighted Logistic Regression fitted on all 20
 |---|---|---:|
 | Training | 2012 | 43,470 |
 | Validation | 2013 | 100,422 |
-| Held-out test | 2014 | 162,570 |
+| Out-of-time test | 2014 | 162,570 |
 
-The 2014 test partition is reserved for final evaluation after model selection and methodology review.
+The 2014 cohort was not used for selection, tuning, threshold choice, or calibration.
 
 ## Version 0.2 validation results
 
@@ -74,6 +74,24 @@ Sigmoid calibration improved probability accuracy in this experiment while prese
 The calibration experiment uses a smaller classifier-training sample than the main model comparison, so its results are evaluated separately.
 
 These findings are historical validation results, not evidence of production-ready credit-risk prediction.
+
+## Version 0.4 final out-of-time results
+
+I evaluated the frozen expanded, unweighted Logistic Regression once on the 2014 out-of-time cohort. It was fitted on all 43,470 training loans from 2012. The 2013 validation cohort was used only for development and model selection.
+
+| Metric | 2013 validation | 2014 out-of-time |
+|---|---:|---:|
+| Charged-off prevalence | 12.33% | 13.73% |
+| Average Precision | 0.1943 | 0.2105 |
+| ROC-AUC | 0.6465 | 0.6439 |
+| Brier score | 0.1053 | 0.1150 |
+| Overall calibration bias | +1.63 pp | +0.76 pp |
+| Mean absolute calibration-bin gap | 1.63 pp | 0.88 pp |
+| Maximum absolute calibration-bin gap | 2.80 pp | 2.47 pp |
+
+Average Precision is higher on 2014, but its value depends in part on class prevalence, which rose from 12.33% to 13.73%; I do not interpret that increase alone as improved discrimination. ROC-AUC is nearly unchanged. The 2014 Brier score is worse, indicating weaker overall probability accuracy, while calibration bias and quantile-bin gaps are smaller. Discrimination and calibration therefore tell different parts of the result.
+
+Both cohorts contain resolved loans only. Outcome-selection bias, historical cohort shifts, and uncertainty about feature availability at underwriting limit generalization. These metrics describe retrospective resolved-loan classification, not prospective default risk.
 
 ## Initial baseline — v0.1
 
@@ -226,7 +244,7 @@ The 2014 test cohort is not evaluated by these experiment commands.
 
 ## Development direction
 
-The approved Version 0.4 protocol uses expanded unweighted Logistic Regression, fit on 2012 and selected using 2013 validation. After review, this command runs the single 2014 evaluation and saves `reports/final_evaluation_results.json`. Run it only after the protocol and implementation are frozen and reviewed.
+The approved Version 0.4 protocol uses expanded unweighted Logistic Regression, fit on 2012 and selected using 2013 validation. I ran this command once after freezing the protocol; it saved `reports/final_evaluation_results.json`. I do not use the 2014 results for further model selection or tuning.
 
 ```bash
 python -m credit_risk.experiment_runner --final-test

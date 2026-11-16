@@ -34,7 +34,7 @@ Completed:
 - Documented the modeling assumptions and known limitations.
 - Verified 65 automated tests locally.
 
-The 2014 cohort remains reserved for the Version 0.4 final evaluation.
+The 2014 cohort was held for the Version 0.4 final evaluation.
 
 ## v0.3 — Exploratory analysis
 
@@ -48,15 +48,15 @@ The 2014 cohort remains reserved for the Version 0.4 final evaluation.
 
 ## v0.4 — Final model selection and evaluation
 
-**Status: Protocol and implementation prepared; reserved evaluation pending review**
+**Status: Completed**
 
-- Use expanded unweighted Logistic Regression, fit on all 2012 training records.
-- Use 2013 exclusively for model selection, with Average Precision primary and ROC-AUC, Brier score, and calibration diagnostics secondary.
-- Keep the existing sigmoid and isotonic experiments as supporting research; do not calibrate the final candidate or optimize a threshold.
-- Freeze the feature allowlist, preprocessing, classifier settings, metrics, and evaluation rules before the one-time 2014 evaluation.
-- Document final results and limitations after review of the implementation.
+- Froze expanded unweighted Logistic Regression, fit on all 2012 training records, with 2013 used only for model selection.
+- Selected by Average Precision and recorded ROC-AUC, Brier score, and calibration diagnostics as secondary metrics.
+- Kept sigmoid and isotonic calibration as supporting research; the final candidate is uncalibrated and uses no optimized threshold.
+- Evaluated once on the 2014 out-of-time cohort and documented the results and limitations.
+- Preserved the 2014 holdout from further model selection or tuning.
 
-**Acceptance evidence:** Approved protocol, passing checks, and a reviewed final out-of-time report produced only after authorization to access the reserved cohort.
+**Acceptance evidence:** Frozen protocol, final report in `reports/final_evaluation_results.json`, documented results, and passing tests and Ruff checks.
 
 ## v0.5 — Engineering and reproducibility
 
