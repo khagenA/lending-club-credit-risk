@@ -6,7 +6,7 @@ The local source used for this project is the Kaggle mirror [All Lending Club lo
 
 The original analysis used a local subset with **121,746 records** issued between October and December 2015. The v0.2 pipeline profiles the broader 2007–2018 collection and extracts the existing 2012–2014 resolved-loan cohort. The recorded profile and cohort reports document this input; the original cohort rules remain unchanged.
 
-The source dataset is not included in this repository. The Kaggle page identifies the mirror, but the available project records do not establish a license for the underlying LendingClub data or permission to redistribute it. I have not verified that the Kaggle mirror's terms grant redistribution or publication rights for the data or derived materials. Those rights remain unresolved; do not include or redistribute the loan-level dataset without confirming applicable upstream and Kaggle terms. Borrower-level records should not be committed to Git.
+The Kaggle dataset page lists the mirror as “CC0: Public Domain.” Its publisher says the data originated with LendingClub and notes that LendingClub's terms of service may impose restrictions. The Kaggle designation does not establish that LendingClub independently authorized CC0 licensing, and the upstream rights and restrictions remain unverified. This repository does not redistribute raw or processed loan-level data.
 
 ## Local layout
 
