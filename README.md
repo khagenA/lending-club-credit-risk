@@ -44,7 +44,7 @@ The final candidate is expanded, unweighted Logistic Regression fitted on all 20
 | Validation | 2013 | 100,422 |
 | Out-of-time test | 2014 | 162,570 |
 
-The 2014 cohort was not used for selection, tuning, threshold choice, or calibration.
+The 2014 cohort was not used to fit, select, or tune the model or calibration method, and no threshold was optimized. After the protocol was frozen, the cohort was used once to score the final model and calculate the final calibration diagnostics.
 
 ## Version 0.2 validation results
 
@@ -131,7 +131,8 @@ lending-club-credit-risk/
 ├── reports/
 │   ├── data_profile.json
 │   ├── validation_results.json
-│   └── calibration_results.json
+│   ├── calibration_results.json
+│   └── final_evaluation_results.json
 ├── src/credit_risk/
 │   ├── calibration.py
 │   ├── calibration_experiment.py
@@ -244,7 +245,7 @@ The 2014 test cohort is not evaluated by these experiment commands.
 
 ## Development direction
 
-The approved Version 0.4 protocol uses expanded unweighted Logistic Regression, fit on 2012 and selected using 2013 validation. I ran this command once after freezing the protocol; it saved `reports/final_evaluation_results.json`. I do not use the 2014 results for further model selection or tuning.
+The approved Version 0.4 protocol uses expanded unweighted Logistic Regression, fit on 2012 and selected using 2013 validation. I ran this command once after freezing the protocol; it saved `reports/final_evaluation_results.json`. The 2014 holdout is evaluated and closed: I do not reuse it for model selection, threshold choice, calibration, or tuning.
 
 ```bash
 python -m credit_risk.experiment_runner --final-test

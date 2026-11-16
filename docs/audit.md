@@ -39,7 +39,7 @@ The implementation includes:
 
 These improvements address several software and evaluation weaknesses found in the original work. They do not eliminate all statistical or methodological limitations.
 
-The 2014 test cohort has not been used for final model evaluation.
+The frozen final evaluation was run once on the reserved 2014 test cohort after the model and protocol were finalized. The cohort was not used to fit, select, or tune the model or calibration method. Its results are reported as the project's out-of-time test results and must not be reused for further model selection or tuning.
 
 The retrospective resolved-outcome target remains unchanged. A prospective fixed-horizon default prediction task would require a different cohort definition and outcome-observation protocol.
 

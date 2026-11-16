@@ -2,11 +2,11 @@
 
 ## Primary dataset
 
-The source for this project is the [Lending Club Loan Data collection on Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club), particularly `accepted_2007_to_2018Q4.csv.gz`.
+The local source used for this project is the Kaggle mirror [All Lending Club loan data](https://www.kaggle.com/datasets/wordsforthewise/lending-club), particularly `accepted_2007_to_2018Q4.csv.gz`. The records originated from LendingClub's historical public loan performance data; its former [loan data download page](https://www.lendingclub.com/info/download-data.action) now redirects to LendingClub's current site, so the original archive and its contemporaneous terms could not be verified here.
 
 The original analysis used a local subset with **121,746 records** issued between October and December 2015. The v0.2 pipeline profiles the broader 2007–2018 collection and extracts the existing 2012–2014 resolved-loan cohort. The recorded profile and cohort reports document this input; the original cohort rules remain unchanged.
 
-The source dataset is not included in this repository. Dataset licensing, upstream provenance, release date, and redistribution rights will be documented before public release. Borrower-level records should not be committed to Git.
+The source dataset is not included in this repository. The Kaggle page identifies the mirror, but the available project records do not establish a license for the underlying LendingClub data or permission to redistribute it. I have not verified that the Kaggle mirror's terms grant redistribution or publication rights for the data or derived materials. Those rights remain unresolved; do not include or redistribute the loan-level dataset without confirming applicable upstream and Kaggle terms. Borrower-level records should not be committed to Git.
 
 ## Local layout
 
