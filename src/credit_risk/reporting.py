@@ -6,16 +6,23 @@ import platform
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import sklearn
 
 from credit_risk.experiments import EXPERIMENTS
+from credit_risk.features import (
+    EXPANDED_CATEGORICAL_FEATURES,
+    EXPANDED_FEATURES,
+    EXPANDED_NUMERIC_FEATURES,
+)
 
 
 def get_environment_info() -> dict[str, str]:
     """Return software versions used for the experiment."""
     return {
         "python": platform.python_version(),
+        "numpy": np.__version__,
         "pandas": pd.__version__,
         "scikit_learn": sklearn.__version__,
     }
@@ -157,4 +164,87 @@ def build_calibration_report(
             "evaluated": False,
         },
         "experiments": experiments,
+    }
+
+
+def build_final_evaluation_report(
+    results: pd.DataFrame,
+    dataset_path: str | Path,
+) -> dict:
+    """Build a report for the frozen expanded-model test evaluation."""
+    if len(results) != 1 or results.iloc[0]["experiment"] != "expanded_unweighted":
+        raise ValueError("Final evaluation requires the expanded_unweighted model")
+
+    row = results.iloc[0]
+    metric_names = (
+        "average_precision",
+        "roc_auc",
+        "brier_score",
+        "overall_bias",
+        "mean_absolute_bin_gap",
+        "max_absolute_bin_gap",
+    )
+    return {
+        "report_type": "final_out_of_time_evaluation",
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "dataset": str(dataset_path),
+        "dataset_sha256": calculate_sha256(dataset_path),
+        "environment": get_environment_info(),
+        "model": {
+            "name": "expanded_unweighted",
+            "estimator": "LogisticRegression",
+            "training_year": 2012,
+            "training_partition": "train",
+            "feature_set": "expanded",
+            "class_weight": None,
+            "max_iter": 2000,
+            "random_state": 42,
+            "solver": "lbfgs",
+            "calibration": "none",
+        },
+        "training": {
+            "year": 2012,
+            "partition": "train",
+            "records": int(row["train_records"]),
+        },
+        "features": {
+            "names": list(EXPANDED_FEATURES),
+            "numeric": list(EXPANDED_NUMERIC_FEATURES),
+            "categorical": list(EXPANDED_CATEGORICAL_FEATURES),
+        },
+        "preprocessing": {
+            "numeric": {
+                "imputation": "median",
+                "scaling": "standard",
+            },
+            "categorical": {
+                "imputation": "constant Missing category",
+                "encoding": "one-hot",
+                "unknown_categories": "ignore",
+            },
+        },
+        "test": {
+            "year": 2014,
+            "records": int(row["test_records"]),
+            "primary_metric": "average_precision",
+            "secondary_metrics": [
+                "roc_auc",
+                "brier_score",
+                "overall_bias",
+                "mean_absolute_bin_gap",
+                "max_absolute_bin_gap",
+            ],
+            "calibration_diagnostics": {
+                "bins": 10,
+                "strategy": "equal-frequency quantile",
+            },
+            "threshold_optimization": False,
+            "metrics": {name: float(row[name]) for name in metric_names},
+        },
+        "limitations": [
+            "Resolved-outcome selection may bias observed loan outcomes.",
+            "Historical cohort and lending conditions may shift over time.",
+            "Feature availability at underwriting has not been fully verified.",
+            "This is retrospective resolved-loan classification, not prospective default prediction.",
+        ],
     }

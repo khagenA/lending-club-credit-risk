@@ -10,9 +10,9 @@ The classification task distinguishes historical loans marked **Fully Paid** fro
 
 This is a retrospective, resolved-loan classification study, not an estimate of default probability for all new applicants. A longer-term goal is to investigate credit risk at a defined prediction point using appropriately matured loan outcomes.
 
-## Current scope — v0.2
+## Current scope — v0.4
 
-Version 0.2 expands the original baseline into a more structured machine learning workflow.
+Version 0.4 freezes the final candidate and evaluation protocol for the existing chronological study. It does not change the cohort or the resolved-loan target.
 
 The analysis uses historical LendingClub accepted-loan data, with a modeling cohort restricted to:
 
@@ -22,7 +22,7 @@ The analysis uses historical LendingClub accepted-loan data, with a modeling coh
 
 The resulting cohort contains **306,462 loans**, including 40,596 charged-off loans.
 
-The current pipeline:
+The pipeline:
 
 - Extracts and validates the historical modeling cohort.
 - Uses explicit feature allowlists to reduce leakage risk.
@@ -32,7 +32,9 @@ The current pipeline:
 - Compares unweighted and class-balanced configurations.
 - Evaluates sigmoid and isotonic probability calibration using a separate chronological calibration partition.
 - Produces structured JSON reports with dataset checksums, experiment settings, and software versions.
-- Includes 65 automated tests covering data processing, feature selection, preprocessing, modeling, calibration, and reporting.
+- Includes automated tests covering data processing, feature selection, preprocessing, modeling, calibration, and reporting.
+
+The final candidate is expanded, unweighted Logistic Regression fitted on all 2012 training loans. Average Precision is the primary selection metric on 2013; ROC-AUC, Brier score, and calibration diagnostics are secondary. The separate sigmoid and isotonic experiments remain supporting research and are not part of the final candidate. No classification threshold is optimized. The 2014 cohort remains reserved for one evaluation after the protocol and implementation have been reviewed.
 
 ### Chronological evaluation
 
@@ -135,7 +137,7 @@ lending-club-credit-risk/
 
 Raw and processed loan-level datasets are excluded from version control.
 
-## Reproducing Version 0.2
+## Reproducing the existing experiments
 
 The experiments were developed using Python 3.13.12. Other compatible environments may work but have not been verified to produce identical results.
 
@@ -167,7 +169,7 @@ python -m ruff format --check src tests
 python -m pytest -q
 ```
 
-The current Version 0.2 implementation has 65 passing automated tests.
+Run the automated test suite with `python -m pytest -q`.
 
 ### 3. Prepare the historical dataset
 
@@ -206,6 +208,8 @@ Results are saved to:
 
 `reports/validation_results.json`
 
+This command is for 2013 development validation and model selection. It does not run the final 2014 evaluation.
+
 ### 5. Run probability calibration experiments
 
 ```bash
@@ -222,9 +226,13 @@ The 2014 test cohort is not evaluated by these experiment commands.
 
 ## Development direction
 
-The next stage focuses on reviewing feature availability at origination, the limitations of resolved-outcome selection, and the final model-selection protocol.
+The approved Version 0.4 protocol uses expanded unweighted Logistic Regression, fit on 2012 and selected using 2013 validation. After review, this command runs the single 2014 evaluation and saves `reports/final_evaluation_results.json`. Run it only after the protocol and implementation are frozen and reviewed.
 
-Additional work includes the held-out evaluation, model interpretation, stability checks, and a supporting Kaggle notebook.
+```bash
+python -m credit_risk.experiment_runner --final-test
+```
+
+Further work includes reviewing feature availability at origination, documenting the held-out result and limitations, and deciding whether interpretation or stability analyses are justified.
 
 The intention is to keep the analysis reproducible while making the modeling assumptions and limitations explicit.
 

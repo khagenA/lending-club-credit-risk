@@ -4,7 +4,7 @@
 
 The source for this project is the [Lending Club Loan Data collection on Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club), particularly `accepted_2007_to_2018Q4.csv.gz`.
 
-The original analysis used a local subset with **121,746 records** issued between October and December 2015. The planned dataset migration will use the broader 2007–2018 collection and recheck its schema and loan-status coverage.
+The original analysis used a local subset with **121,746 records** issued between October and December 2015. The v0.2 pipeline profiles the broader 2007–2018 collection and extracts the existing 2012–2014 resolved-loan cohort. The recorded profile and cohort reports document this input; the original cohort rules remain unchanged.
 
 The source dataset is not included in this repository. Dataset licensing, upstream provenance, release date, and redistribution rights will be documented before public release. Borrower-level records should not be committed to Git.
 
@@ -19,7 +19,7 @@ data/
     └── accepted_2007_to_2018Q4.csv.gz
 ```
 
-For the original v0.1 baseline, place its input CSV at a local path and pass that file path to `--data`. The broader `.csv.gz` source is intended for v0.2 ingestion and has **not** yet been validated against the baseline loader.
+For the original v0.1 baseline, place its input CSV at a local path and pass that file path to `--data`. The v0.1 baseline loader has a separate schema and is not the v0.2 chronological cohort pipeline.
 
 ## Validation record
 

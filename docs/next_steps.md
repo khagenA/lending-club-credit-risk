@@ -16,7 +16,7 @@ The initial model results are retained as historical reference results, not as o
 
 ## v0.2 — Historical data pipeline and chronological modeling
 
-**Status: Implemented; final review pending**
+**Status: Completed**
 
 Completed:
 
@@ -34,40 +34,29 @@ Completed:
 - Documented the modeling assumptions and known limitations.
 - Verified 65 automated tests locally.
 
-Remaining before finalizing Version 0.2:
-
-- Complete the feature-timing and methodological review.
-- Confirm that the README and experiment instructions are consistent with the implementation.
-- Review the feature branch and merge the verified work into `develop`.
-
-The 2014 cohort remains reserved for final held-out evaluation.
+The 2014 cohort remains reserved for the Version 0.4 final evaluation.
 
 ## v0.3 — Exploratory analysis
 
-**Status: Planned**
+**Status: Completed and merged into develop**
 
-- Revisit useful exploratory analysis from the original notebooks.
-- Examine origination-year composition and outcome distributions.
-- Explore borrower and credit characteristics.
-- Investigate missingness, outliers, cohort shifts, and potential data drift.
-- Create reproducible visualizations without using post-origination variables as predictors.
-- Document the impact of sample restrictions on the analysis.
+- Added a reproducible exploratory analysis notebook.
+- Examined origination-year composition, outcomes, borrower and credit characteristics, missingness, outliers, and cohort shifts.
+- Created visualizations without using post-origination variables as predictors and documented sample restrictions.
 
-**Acceptance evidence:** Reproducible EDA notebook, reviewed visualizations, and documented findings.
+**Acceptance evidence:** `notebooks/01_exploratory_analysis.ipynb` and the exploratory-analysis commit on `develop`.
 
-## v0.4 — Advanced modeling and evaluation
+## v0.4 — Final model selection and evaluation
 
-**Status: Partially explored in v0.2; further work planned**
+**Status: Protocol and implementation prepared; reserved evaluation pending review**
 
-- Verify the availability of candidate features at the intended prediction point.
-- Investigate a fixed prediction horizon and appropriate outcome-maturity rules.
-- Reassess cohort construction to address outcome-selection and censoring concerns.
-- Compare Logistic Regression with justified nonlinear baseline models.
-- Examine model interpretation, temporal stability, and subgroup performance.
-- Evaluate calibration and threshold trade-offs using a finalized protocol.
-- Conduct the final held-out evaluation only after model selection is complete.
+- Use expanded unweighted Logistic Regression, fit on all 2012 training records.
+- Use 2013 exclusively for model selection, with Average Precision primary and ROC-AUC, Brier score, and calibration diagnostics secondary.
+- Keep the existing sigmoid and isotonic experiments as supporting research; do not calibrate the final candidate or optimize a threshold.
+- Freeze the feature allowlist, preprocessing, classifier settings, metrics, and evaluation rules before the one-time 2014 evaluation.
+- Document final results and limitations after review of the implementation.
 
-**Acceptance evidence:** A defensible prediction protocol, reproducible experiments, reviewed metrics, and documented limitations.
+**Acceptance evidence:** Approved protocol, passing checks, and a reviewed final out-of-time report produced only after authorization to access the reserved cohort.
 
 ## v0.5 — Engineering and reproducibility
 

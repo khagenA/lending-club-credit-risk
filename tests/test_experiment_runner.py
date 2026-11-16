@@ -4,11 +4,17 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+import pytest
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from credit_risk.experiment_runner import make_model, run_experiments
+from credit_risk.experiment_runner import (
+    evaluate_final_candidate,
+    make_model,
+    run_experiments,
+)
 from credit_risk.experiments import EXPERIMENTS
+from credit_risk.features import EXPANDED_FEATURES
 
 
 def test_all_experiment_models_are_unfitted_pipelines():
@@ -45,6 +51,141 @@ def test_expanded_uses_integrated_preprocessing():
     assert isinstance(preprocessing, Pipeline)
     assert "categorical_conversion" in preprocessing.named_steps
     assert "preprocessing" in preprocessing.named_steps
+
+
+def test_frozen_final_candidate_configuration():
+    config = next(item for item in EXPERIMENTS if item.name == "expanded_unweighted")
+    model = make_model(config)
+    classifier = model.named_steps["classifier"]
+
+    assert config.feature_set == "expanded"
+    assert config.class_weight is None
+    assert config.random_state == 42
+    assert list(EXPANDED_FEATURES) == [
+        "loan_amnt",
+        "annual_inc",
+        "dti",
+        "fico_range_low",
+        "fico_range_high",
+        "credit_history_months",
+        "revol_util",
+        "revol_bal",
+        "open_acc",
+        "total_acc",
+        "delinq_2yrs",
+        "inq_last_6mths",
+        "pub_rec",
+        "emp_length",
+        "home_ownership",
+        "purpose",
+    ]
+    assert classifier.max_iter == 2000
+    assert classifier.class_weight is None
+    assert classifier.random_state == 42
+    assert classifier.solver == "lbfgs"
+
+    columns = model.named_steps["preprocessing"].named_steps["preprocessing"]
+    transformers = {name: transformer for name, transformer, _ in columns.transformers}
+    numeric_steps = dict(transformers["numeric"].steps)
+    categorical_steps = dict(transformers["categorical"].steps)
+    assert numeric_steps["imputer"].strategy == "median"
+    assert isinstance(numeric_steps["scaler"], StandardScaler)
+    assert categorical_steps["imputer"].strategy == "constant"
+    assert categorical_steps["imputer"].fill_value == "Missing"
+    assert isinstance(categorical_steps["encoder"], OneHotEncoder)
+    assert categorical_steps["encoder"].handle_unknown == "ignore"
+
+
+def test_final_evaluation_fits_train_only_and_scores_test_only(monkeypatch):
+    rng = np.random.default_rng(19)
+    rows_per_partition = 12
+    splits = ["train"] * rows_per_partition
+    splits += ["validation"] * rows_per_partition
+    splits += ["test"] * rows_per_partition
+    partition_ids = np.repeat([2012, 2013, 2014], rows_per_partition)
+    targets = np.tile([0, 1], 18)
+    data = pd.DataFrame(
+        {
+            "split": splits,
+            "target": targets,
+            "loan_amnt": partition_ids * 100 + np.arange(len(splits)),
+            "annual_inc": rng.uniform(30000, 120000, len(splits)),
+            "dti": rng.uniform(5, 30, len(splits)),
+            "fico_range_low": rng.choice([660, 690, 720], len(splits)),
+            "fico_range_high": rng.choice([664, 694, 724], len(splits)),
+            "issue_d": ["Jan-2012"] * 12 + ["Jan-2013"] * 12 + ["Jan-2014"] * 12,
+            "earliest_cr_line": ["Jan-2005"] * len(splits),
+            "revol_util": rng.uniform(10, 90, len(splits)),
+            "revol_bal": rng.uniform(1000, 15000, len(splits)),
+            "open_acc": rng.integers(2, 15, len(splits)),
+            "total_acc": rng.integers(5, 30, len(splits)),
+            "delinq_2yrs": rng.integers(0, 3, len(splits)),
+            "inq_last_6mths": rng.integers(0, 4, len(splits)),
+            "pub_rec": rng.integers(0, 2, len(splits)),
+            "emp_length": ["5 years"] * len(splits),
+            "home_ownership": ["RENT", "OWN"] * 18,
+            "purpose": ["debt_consolidation"] * len(splits),
+        }
+    )
+    seen = {"fit_features": None, "fit_targets": None, "score_features": None}
+
+    class RecordingModel:
+        def fit(self, X, y):
+            seen["fit_features"] = X["loan_amnt"].tolist()
+            seen["fit_targets"] = y.tolist()
+            return self
+
+        def predict_proba(self, X):
+            seen["score_features"] = X["loan_amnt"].tolist()
+            positive = np.tile([0.1, 0.9], len(X) // 2)
+            return np.column_stack([1 - positive, positive])
+
+    monkeypatch.setattr(
+        "credit_risk.experiment_runner.make_model", lambda config: RecordingModel()
+    )
+    results, _ = evaluate_final_candidate(data)
+
+    expected_train = data.loc[data["split"] == "train", "loan_amnt"].tolist()
+    expected_test = data.loc[data["split"] == "test", "loan_amnt"].tolist()
+    assert seen["fit_features"] == expected_train
+    assert seen["fit_targets"] == data.loc[data["split"] == "train", "target"].tolist()
+    assert seen["score_features"] == expected_test
+    assert not set(seen["fit_features"]) & set(
+        data.loc[data["split"] == "validation", "loan_amnt"]
+    )
+    assert results.loc[0, "experiment"] == "expanded_unweighted"
+    assert results.loc[0, "test_records"] == rows_per_partition
+
+
+def test_final_evaluation_rejects_mislabeled_years():
+    rng = np.random.default_rng(23)
+    size = 12
+    data = pd.DataFrame(
+        {
+            "split": ["train"] * 6 + ["test"] * 6,
+            "target": [0, 1] * 6,
+            "issue_d": ["Jan-2013"] * 6 + ["Jan-2014"] * 6,
+            "earliest_cr_line": ["Jan-2005"] * size,
+            "loan_amnt": rng.uniform(5000, 25000, size),
+            "annual_inc": rng.uniform(30000, 120000, size),
+            "dti": rng.uniform(5, 30, size),
+            "fico_range_low": rng.choice([660, 690, 720], size),
+            "fico_range_high": rng.choice([664, 694, 724], size),
+            "revol_util": rng.uniform(10, 90, size),
+            "revol_bal": rng.uniform(1000, 15000, size),
+            "open_acc": rng.integers(2, 15, size),
+            "total_acc": rng.integers(5, 30, size),
+            "delinq_2yrs": rng.integers(0, 3, size),
+            "inq_last_6mths": rng.integers(0, 4, size),
+            "pub_rec": rng.integers(0, 2, size),
+            "emp_length": ["5 years"] * size,
+            "home_ownership": ["RENT", "OWN"] * 6,
+            "purpose": ["debt_consolidation"] * size,
+        }
+    )
+
+    with pytest.raises(ValueError, match="2012 training and 2014 test"):
+        evaluate_final_candidate(data)
 
 
 def test_validation_results_ignore_test_partition(tmp_path):

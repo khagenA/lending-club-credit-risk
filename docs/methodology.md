@@ -162,4 +162,16 @@ The calibration experiment produced:
 
 Sigmoid calibration achieved the best Brier score and mean calibration-bin gap among these three alternatives.
 
-This experiment uses fewer classifier-training observations than the primary Version 0.2 comparison. Therefore, the results should not be treated as an isolated calibration effect relative to
+This experiment uses fewer classifier-training observations than the primary Version 0.2 comparison. Therefore, these results do not establish that a calibrated model improves on the full-year 2012 uncalibrated model. Calibration remains supporting research and is excluded from the Version 0.4 final candidate.
+
+## Version 0.4 final model-selection and evaluation protocol
+
+I use the existing resolved-loan cohort and chronological partitions: 2012 for model fitting, 2013 exclusively for development validation and model selection, and 2014 for one reserved out-of-time evaluation after the protocol is frozen.
+
+The selected candidate is **expanded, unweighted Logistic Regression**. In the recorded 2013 comparison, it had the strongest Average Precision (0.1943) among the four tested configurations. Average Precision is the primary selection metric because Charged Off is the less frequent class. ROC-AUC, Brier score, overall calibration bias, and mean and maximum absolute calibration gaps across 10 equal-frequency bins are secondary diagnostics. The recorded validation values are model-selection evidence, not an independent performance estimate.
+
+I fit the model and all learned preprocessing on all 2012 training records. The feature allowlist is the existing 16 expanded features: `loan_amnt`, `annual_inc`, `dti`, `fico_range_low`, `fico_range_high`, `credit_history_months`, `revol_util`, `revol_bal`, `open_acc`, `total_acc`, `delinq_2yrs`, `inq_last_6mths`, `pub_rec`, `emp_length`, `home_ownership`, and `purpose`. Numeric features use training-set median imputation and standard scaling. Categorical features use a dedicated missing category and one-hot encoding with unknown categories ignored.
+
+The classifier uses the existing `expanded_unweighted` configuration: scikit-learn Logistic Regression with `max_iter=2000`, `class_weight=None`, and `random_state=42` (default solver). I do not calibrate the final candidate, optimize a classification threshold, or fit on 2013. I report probability-based metrics and calibration diagnostics.
+
+After freezing this procedure, I evaluate this fitted 2012 model once on 2014. The result remains an estimate for resolved loans in this historical cohort, with potential outcome-selection bias, temporal shift, and incomplete verification of feature availability at underwriting. It is not prospective default risk for all originated loans.
