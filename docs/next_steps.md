@@ -73,12 +73,13 @@ The 2014 cohort was held for the Version 0.4 final evaluation.
 
 ## v1.0 — Portfolio release
 
-**Status: Planned**
+**Status: Partially complete**
 
-- Finalize README, methodology, results, and limitations.
-- Review source-data provenance and redistribution rights.
-- Review dependencies, privacy considerations, and Git history.
-- Prepare a Kaggle notebook based on the verified implementation.
-- Complete the final code, documentation, and reproducibility review before public release.
+- [x] Finalize README, methodology, recorded results, and limitations.
+- [x] Document source-data provenance and unresolved licensing and redistribution questions.
+- [ ] Resolve applicable source-data terms before redistributing the dataset or completing public release.
+- [ ] Review dependencies, privacy considerations, and Git history.
+- [ ] Prepare a Kaggle notebook based on the verified implementation.
+- [ ] Complete the final code, documentation, and reproducibility review before public release.
 
 The project remains a research and portfolio demonstration. It is not a validated system for real lending decisions.

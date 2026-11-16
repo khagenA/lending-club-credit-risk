@@ -251,7 +251,7 @@ The approved Version 0.4 protocol uses expanded unweighted Logistic Regression, 
 python -m credit_risk.experiment_runner --final-test
 ```
 
-Further work includes reviewing feature availability at origination, documenting the held-out result and limitations, and deciding whether interpretation or stability analyses are justified.
+Further research includes reviewing feature availability at origination and deciding whether interpretation or stability analyses are justified. The final 2014 evaluation and reporting are complete; the holdout remains closed to further model selection or tuning.
 
 The intention is to keep the analysis reproducible while making the modeling assumptions and limitations explicit.
 
