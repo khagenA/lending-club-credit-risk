@@ -1,85 +1,35 @@
-# Development roadmap
+# Project roadmap
 
-This roadmap tracks the progress of my LendingClub credit-risk project, from the original baseline to a reproducible research and portfolio release.
+This roadmap tracks completed milestones and focused follow-up work. The current task is historical classification of loans with resolved outcomes. A prospective default prediction study would require a different outcome definition and observation window.
 
-The project currently uses a retrospective resolved-loan classification task. A prospective fixed-horizon default prediction model remains a separate research goal.
+## Completed milestones
 
-## v0.1 — Reproducible baseline
+### v0.1 — Reproducible baseline
 
-**Status: Completed**
+Created a Python package with target mapping, an explicit feature allowlist, training-only preprocessing, Logistic Regression, and an initial stratified split. The original 2015 Q4 results remain historical reference results and are not directly comparable with later chronological results.
 
-Implemented a Python package with binary outcome mapping, an explicit feature allowlist, training-only preprocessing, Logistic Regression, and an initial stratified random train/test split.
+### v0.2 — Historical pipeline and chronological experiments
 
-The original experiment used a historical 2015 Q4 loan subset. Four automated tests passed during the initial implementation.
+Built the extraction and cohort pipeline for the 2007–2018 source data. Added profiling, schema and cohort checks, baseline and expanded feature sets, training-only preprocessing, chronological validation, class-weight comparisons, calibration experiments, aggregate JSON reports, and automated tests. The selected cohort contains 306,462 resolved 36-month loans issued from 2012 through 2014.
 
-The initial model results are retained as historical reference results, not as out-of-time performance estimates.
+### v0.3 — Exploratory analysis
 
-## v0.2 — Historical data pipeline and chronological modeling
+Added the exploratory analysis notebook at `notebooks/01_exploratory_analysis.ipynb`, covering cohort composition, outcomes, borrower and credit characteristics, missingness, outliers, and year-to-year differences.
 
-**Status: Completed**
+### v0.4 — Final candidate and evaluation
 
-Completed:
+Froze expanded, unweighted Logistic Regression fitted on 2012 and selected using 2013 validation. Evaluated the frozen candidate once on the 2014 out-of-time cohort and recorded the result in `reports/final_evaluation_results.json`. The 2014 cohort is closed to model selection and tuning.
 
-- Obtained and fingerprinted the historical accepted-loan dataset covering 2007–2018.
-- Added memory-conscious extraction, profiling, schema validation, and cohort checks.
-- Created a modeling cohort of 306,462 resolved, 36-month loans issued between 2012 and 2014.
-- Implemented explicit baseline and expanded feature allowlists.
-- Added strict numeric validation and feature-engineering tests.
-- Built training-only numerical and categorical preprocessing pipelines.
-- Compared six-feature and sixteen-feature Logistic Regression models.
-- Implemented chronological training and validation experiments.
-- Evaluated unweighted and class-balanced configurations.
-- Added sigmoid and isotonic probability calibration experiments using separate chronological partitions.
-- Generated JSON reports containing evaluation metrics, dataset checksums, and software environment information.
-- Documented the modeling assumptions and known limitations.
-- Verified 65 automated tests locally.
+### v1.0.0 — Portfolio release
 
-The 2014 cohort was held for the Version 0.4 final evaluation.
+`v1.0.0` is an existing tagged and published release. These documentation improvements are subsequent work and are not part of that original release snapshot. Raw and processed loan-level datasets are not included in the repository.
 
-## v0.3 — Exploratory analysis
+## Future work
 
-**Status: Completed and merged into develop**
+- Review whether each feature was available at the original lending decision.
+- Verify the reproduction steps from a clean environment without rerunning the closed 2014 evaluation.
+- Resolve source-data terms before considering any data redistribution; see `data/README.md`.
+- Consider continuous integration (CI) for automated tests and linting.
+- If pursuing prospective default prediction, define a new prediction point, eligible population, outcome horizon, and label-maturity rules.
 
-- Added a reproducible exploratory analysis notebook.
-- Examined origination-year composition, outcomes, borrower and credit characteristics, missingness, outliers, and cohort shifts.
-- Created visualizations without using post-origination variables as predictors and documented sample restrictions.
-
-**Acceptance evidence:** `notebooks/01_exploratory_analysis.ipynb` and the exploratory-analysis commit on `develop`.
-
-## v0.4 — Final model selection and evaluation
-
-**Status: Completed**
-
-- Froze expanded unweighted Logistic Regression, fit on all 2012 training records, with 2013 used only for model selection.
-- Selected by Average Precision and recorded ROC-AUC, Brier score, and calibration diagnostics as secondary metrics.
-- Kept sigmoid and isotonic calibration as supporting research; the final candidate is uncalibrated and uses no optimized threshold.
-- Evaluated once on the 2014 out-of-time cohort and documented the results and limitations.
-- Preserved the 2014 holdout from further model selection or tuning.
-
-**Acceptance evidence:** Frozen protocol, final report in `reports/final_evaluation_results.json`, documented results, and passing tests and Ruff checks.
-
-## v0.5 — Engineering and reproducibility
-
-**Status: Partially implemented; further work planned**
-
-- Strengthen dependency reproducibility and environment validation.
-- Add GitHub Actions for automated testing and linting.
-- Document data-processing and inference contracts.
-- Improve logging, configuration management, and experiment artifact handling.
-- Verify reproducibility from a fresh clone and environment.
-- Consider a demonstration API only if the modeling assumptions justify it.
-
-**Acceptance evidence:** Passing CI, verified setup instructions, and a documented end-to-end reproduction process.
-
-## v1.0 — Portfolio release
-
-**Status: Partially complete**
-
-- [x] Finalize README, methodology, recorded results, and limitations.
-- [x] Document source-data provenance and unresolved licensing and redistribution questions.
-- [ ] Resolve applicable source-data terms before redistributing the dataset or completing public release.
-- [ ] Review dependencies, privacy considerations, and Git history.
-- [ ] Prepare a Kaggle notebook based on the verified implementation.
-- [ ] Complete the final code, documentation, and reproducibility review before public release.
-
-The project remains a research and portfolio demonstration. It is not a validated system for real lending decisions.
+Any future modeling work should use a separately approved protocol and should not use the 2014 cohort to tune or select the current model.
