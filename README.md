@@ -73,18 +73,27 @@ Install the project and development tools:
 python -m pip install -e ".[dev]"
 ```
 
-The runtime and development package requirements are listed in `pyproject.toml`. Download the historical dataset separately as described in [data/README.md](data/README.md), and place it at `data/raw/accepted_2007_to_2018Q4.csv.gz`. Then run the routine cohort preparation, 2013 experiments, and quality checks:
+Run the quality checks with synthetic fixtures:
 
 ```bash
-python -m credit_risk.extraction --data data/raw/accepted_2007_to_2018Q4.csv.gz --output data/processed/cohort_audit_v2.csv.gz --chunksize 50000
-python -m credit_risk.experiment_runner
-python -m credit_risk.calibration_experiment
+python -m pip check
 python -m ruff check src tests
 python -m ruff format --check src tests
 python -m pytest -q
 ```
 
-The extraction expects the historical source file; the experiments use the generated cohort. The validation and calibration commands evaluate 2013 and do not run the 2014 evaluation. The 2014 evaluation was a one-time run after protocol freeze; its recorded results are in `reports/final_evaluation_results.json`. Do not rerun it as part of routine reproduction.
+To reproduce the 2013 experiments locally, obtain the source file described in [data/README.md](data/README.md) and place it at `data/raw/accepted_2007_to_2018Q4.csv.gz`. In a fresh Python 3.13.12 environment, the constraints below match the numerical libraries recorded for the archived study. The rest of the dependencies resolve from the ranges in `pyproject.toml`.
+
+```bash
+python -m pip install -c requirements-recorded.txt ".[dev]"
+python -m credit_risk.extraction --data data/raw/accepted_2007_to_2018Q4.csv.gz --output artifacts/cohort_audit_v2.csv.gz --chunksize 50000
+python -m credit_risk.experiment_runner --data artifacts/cohort_audit_v2.csv.gz --output artifacts/validation_results.json
+python -m credit_risk.calibration_experiment --data artifacts/cohort_audit_v2.csv.gz --output artifacts/calibration_results.json
+```
+
+Extraction requires a new output path. Keep the loan-level files local. The experiments use 2012 for fitting and 2013 for validation. The 2014 evaluation is closed and its archived results are in `reports/final_evaluation_results.json`.
+
+The Git tag `v1.0.0` identifies the portfolio release. The Python package in that tag and on this branch declares version `0.1.0`.
 
 ## Repository Guide
 

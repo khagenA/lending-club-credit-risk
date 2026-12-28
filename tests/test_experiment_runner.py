@@ -10,6 +10,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from credit_risk.experiment_runner import (
     evaluate_final_candidate,
+    main,
     make_model,
     run_experiments,
 )
@@ -188,12 +189,12 @@ def test_final_evaluation_rejects_mislabeled_years():
         evaluate_final_candidate(data)
 
 
-def test_validation_results_ignore_test_partition(tmp_path):
-    """Test records must not influence training or validation metrics."""
+@pytest.fixture
+def synthetic_cohort():
     rng = np.random.default_rng(42)
     n = 40
 
-    data = pd.DataFrame(
+    return pd.DataFrame(
         {
             "id": [str(i) for i in range(n)],
             "split": (["train"] * 20 + ["validation"] * 10 + ["test"] * 10),
@@ -218,6 +219,10 @@ def test_validation_results_ignore_test_partition(tmp_path):
         }
     )
 
+
+def test_validation_results_ignore_test_partition(tmp_path, synthetic_cohort):
+    """Test records must not influence training or validation metrics."""
+    data = synthetic_cohort
     original_path = tmp_path / "original.csv.gz"
     changed_path = tmp_path / "changed.csv.gz"
 
@@ -229,7 +234,8 @@ def test_validation_results_ignore_test_partition(tmp_path):
     # Change only held-out test records.
     modified.loc[test_mask, "loan_amnt"] = 999999
     modified.loc[test_mask, "annual_inc"] = 1
-    modified.loc[test_mask, "target"] = 1
+    modified["target"] = modified["target"].astype("string")
+    modified.loc[test_mask, "target"] = "invalid held-out target"
 
     modified.to_csv(
         changed_path,
@@ -259,3 +265,69 @@ def test_validation_results_ignore_test_partition(tmp_path):
 
     assert len(original_results) == 1
     assert original_results["experiment"].iloc[0] == ("baseline_unweighted")
+
+
+@pytest.mark.parametrize(
+    ("row", "column", "value", "message"),
+    [
+        (0, "issue_d", "Jan-2014", "Issue year and split must match"),
+        (20, "issue_d", "Jan-2012", "Issue year and split must match"),
+        (20, "split", None, "Issue year and split must match"),
+        (30, "split", "holdout", "Issue year and split must match"),
+        (20, "id", "0", "loan IDs must be present and unique"),
+        (0, "target", None, "Training target"),
+        (20, "target", 0.5, "Validation target"),
+        (20, "dti", None, "Baseline features must not contain missing values"),
+    ],
+)
+def test_validation_rejects_invalid_cohort(
+    tmp_path, synthetic_cohort, row, column, value, message
+):
+    synthetic_cohort[column] = synthetic_cohort[column].astype(object)
+    synthetic_cohort.loc[row, column] = value
+    path = tmp_path / "cohort.csv.gz"
+    synthetic_cohort.to_csv(path, index=False)
+
+    with pytest.raises(ValueError, match=message):
+        run_experiments(path)
+
+
+def test_validation_fits_expanded_preprocessing_on_training_only(
+    tmp_path, synthetic_cohort, monkeypatch
+):
+    train = synthetic_cohort["split"] == "train"
+    validation = synthetic_cohort["split"] == "validation"
+    synthetic_cohort.loc[train, "annual_inc"] = 51_000
+    synthetic_cohort.loc[validation, "annual_inc"] = 900_000
+    synthetic_cohort.loc[[0, 20], "annual_inc"] = np.nan
+    synthetic_cohort.loc[[0, 20], "emp_length"] = None
+    synthetic_cohort.loc[validation, "purpose"] = "validation_only"
+    path = tmp_path / "cohort.csv.gz"
+    synthetic_cohort.to_csv(path, index=False)
+    config = next(item for item in EXPERIMENTS if item.name == "expanded_unweighted")
+    model = make_model(config)
+    monkeypatch.setattr("credit_risk.experiment_runner.EXPERIMENTS", (config,))
+    monkeypatch.setattr("credit_risk.experiment_runner.make_model", lambda _: model)
+
+    run_experiments(path)
+
+    preprocessing = model.named_steps["preprocessing"].named_steps["preprocessing"]
+    numeric = preprocessing.named_transformers_["numeric"]
+    categorical = preprocessing.named_transformers_["categorical"]
+    assert numeric.named_steps["imputer"].statistics_[1] == 51_000
+    assert numeric.named_steps["scaler"].mean_[1] == 51_000
+    categories = categorical.named_steps["encoder"].categories_
+    assert "Missing" in categories[0]
+    assert "validation_only" not in categories[2]
+
+
+def test_final_cli_rejects_execution_before_reading_data(capsys):
+    with (
+        patch("credit_risk.experiment_runner.pd.read_csv") as read_csv,
+        pytest.raises(SystemExit) as error,
+    ):
+        main(["--final-test"])
+
+    assert error.value.code == 2
+    assert "2014 final evaluation is closed" in capsys.readouterr().err
+    read_csv.assert_not_called()
