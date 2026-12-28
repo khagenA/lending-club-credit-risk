@@ -27,9 +27,8 @@ Froze expanded, unweighted Logistic Regression fitted on 2012 and selected using
 ## Future work
 
 - Review whether each feature was available at the original lending decision.
-- Verify the reproduction steps from a clean environment without rerunning the closed 2014 evaluation.
+- See the [release readiness review](release_readiness.md) for clean-environment verification, CI, and publication considerations.
 - Resolve source-data terms before considering any data redistribution; see `data/README.md`.
-- Consider continuous integration (CI) for automated tests and linting.
 - If pursuing prospective default prediction, define a new prediction point, eligible population, outcome horizon, and label-maturity rules.
 
 Any future modeling work should use a separately approved protocol and should not use the 2014 cohort to tune or select the current model.

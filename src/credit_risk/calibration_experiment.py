@@ -1,5 +1,6 @@
 """Chronological probability calibration experiments."""
 
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -8,7 +9,8 @@ from sklearn.frozen import FrozenEstimator
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from credit_risk.calibration import evaluate_calibration
-from credit_risk.experiment_runner import make_model
+from credit_risk.cohort import split_development_data
+from credit_risk.experiment_runner import DATA_PATH, make_model
 from credit_risk.experiments import get_experiment
 from credit_risk.features import select_expanded_features
 from credit_risk.reporting import (
@@ -16,7 +18,7 @@ from credit_risk.reporting import (
     save_validation_report,
 )
 
-DATA_PATH = Path("data/processed/cohort_audit_v2.csv.gz")
+CALIBRATION_REPORT_PATH = Path("reports/calibration_results.json")
 CALIBRATION_CUTOFF = pd.Timestamp("2012-09-01")
 
 
@@ -24,10 +26,7 @@ def split_calibration_data(
     data: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Separate model fitting, calibration, and validation by issue month."""
-    selected = data.loc[data["split"].isin(["train", "validation"])].copy()
-
-    training = selected.loc[selected["split"] == "train"].copy()
-    validation = selected.loc[selected["split"] == "validation"].copy()
+    training, validation = split_development_data(data)
 
     issue_month = pd.to_datetime(
         training["issue_d"],
@@ -41,12 +40,9 @@ def split_calibration_data(
     if any(part.empty for part in (model_data, calibration_data, validation)):
         raise ValueError("One or more chronological partitions are empty")
 
-    for partition in (model_data, calibration_data, validation):
+    for partition in (model_data, calibration_data):
         if partition["target"].nunique() != 2:
             raise ValueError("Each partition must contain both target classes")
-
-    if not pd.to_datetime(validation["issue_d"], format="%b-%Y").dt.year.eq(2013).all():
-        raise ValueError("Validation records must originate in 2013")
 
     return model_data, calibration_data, validation
 
@@ -60,15 +56,21 @@ def run_calibration_experiment(
         compression="gzip",
         low_memory=False,
     )
-    model_data, calibration_data, validation = split_calibration_data(data)
+    return _compare_calibration_methods(*split_calibration_data(data))
 
+
+def _compare_calibration_methods(
+    model_data: pd.DataFrame,
+    calibration_data: pd.DataFrame,
+    validation: pd.DataFrame,
+) -> pd.DataFrame:
     X_train = select_expanded_features(model_data)
     X_calibration = select_expanded_features(calibration_data)
     X_validation = select_expanded_features(validation)
 
-    y_train = model_data["target"].astype(int)
-    y_calibration = calibration_data["target"].astype(int)
-    y_validation = validation["target"].astype(int)
+    y_train = model_data["target"]
+    y_calibration = calibration_data["target"]
+    y_validation = validation["target"]
 
     config = get_experiment("expanded_unweighted")
     base_model = make_model(config)
@@ -117,34 +119,31 @@ def run_calibration_experiment(
     return pd.DataFrame(results)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """Run calibration experiments and save their results."""
-    results = run_calibration_experiment()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=Path, default=DATA_PATH)
+    parser.add_argument("--output", type=Path, default=CALIBRATION_REPORT_PATH)
+    args = parser.parse_args(argv)
+
+    data = pd.read_csv(args.data, compression="gzip", low_memory=False)
+    model_data, calibration_data, validation = split_calibration_data(data)
+    results = _compare_calibration_methods(model_data, calibration_data, validation)
 
     print("\n2013 VALIDATION — CALIBRATION COMPARISON")
     print(results.round(4).to_string(index=False))
 
-    # Derive reporting counts from the same chronological split.
-    split_data = pd.read_csv(
-        DATA_PATH,
-        compression="gzip",
-        usecols=["split", "issue_d", "target"],
-    )
-
-    model_data, calibration_data, validation = split_calibration_data(split_data)
-
     report = build_calibration_report(
         results=results,
-        dataset_path=DATA_PATH,
+        dataset_path=args.data,
         model_count=len(model_data),
         calibration_count=len(calibration_data),
         validation_count=len(validation),
     )
 
-    output_path = Path("reports/calibration_results.json")
-    save_validation_report(report, output_path)
+    save_validation_report(report, args.output)
 
-    print(f"\nReport saved to: {output_path}")
+    print(f"\nReport saved to: {args.output}")
     print("Model fitting: Jan-Aug 2012")
     print("Calibration fitting: Sep-Dec 2012")
     print("Validation: 2013")

@@ -7,7 +7,8 @@ TARGET_LABELS = {
     "Charged Off": 1,
 }
 
-COHORT_YEARS = (2012, 2013, 2014)
+SPLIT_BY_YEAR = {2012: "train", 2013: "validation", 2014: "test"}
+COHORT_YEARS = tuple(SPLIT_BY_YEAR)
 LOAN_TERM_MONTHS = 36
 
 
@@ -62,12 +63,45 @@ def assign_temporal_split(df: pd.DataFrame) -> pd.DataFrame:
     if not years.isin(COHORT_YEARS).all():
         raise ValueError("Data contains years outside the modeling cohort")
 
-    split_map = {
-        2012: "train",
-        2013: "validation",
-        2014: "test",
-    }
-
-    data["split"] = years.map(split_map)
+    data["split"] = years.map(SPLIT_BY_YEAR)
 
     return data
+
+
+def split_development_data(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Validate cohort metadata and return only 2012 training and 2013 validation."""
+    missing = {"issue_d", "split", "target"} - set(data.columns)
+    if missing:
+        raise ValueError(f"Missing cohort columns: {sorted(missing)}")
+
+    years = pd.to_datetime(data["issue_d"], format="%b-%Y", errors="coerce").dt.year
+    expected_splits = years.map(SPLIT_BY_YEAR)
+    if (
+        not (expected_splits.notna() & expected_splits.eq(data["split"]))
+        .fillna(False)
+        .all()
+    ):
+        raise ValueError(
+            "Issue year and split must match: 2012 train, 2013 validation, 2014 test"
+        )
+
+    development = data.loc[data["split"].isin(["train", "validation"])]
+    if "id" in development:
+        ids = development["id"].astype("string").str.strip()
+        if ids.isna().any() or ids.eq("").any() or ids.duplicated().any():
+            raise ValueError("Development loan IDs must be present and unique")
+
+    train = development.loc[development["split"] == "train"].copy()
+    validation = development.loc[development["split"] == "validation"].copy()
+    if train.empty or validation.empty:
+        raise ValueError("Training or validation partition is empty")
+
+    for name, partition in (("Training", train), ("Validation", validation)):
+        target = pd.to_numeric(partition["target"], errors="coerce")
+        if not target.isin([0, 1]).all() or target.nunique() != 2:
+            raise ValueError(
+                f"{name} target must contain both target classes (0 and 1) only"
+            )
+        partition["target"] = target.astype(int)
+
+    return train, validation

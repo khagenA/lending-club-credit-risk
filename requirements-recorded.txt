@@ -1,0 +1,5 @@
+# Numerical stack recorded for the frozen evaluation with Python 3.13.12.
+# Other dependencies resolve normally. Use this for 2013 reproduction only.
+numpy==2.5.4
+pandas==2.3.3
+scikit-learn==1.9.1

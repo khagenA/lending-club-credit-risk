@@ -31,7 +31,7 @@ The baseline uses six numerical features: `loan_amnt`, `annual_inc`, `dti`, `fic
 
 The expanded model adds seven numerical features (`revol_util`, `revol_bal`, `open_acc`, `total_acc`, `delinq_2yrs`, `inq_last_6mths`, and `pub_rec`) and three categorical features (`emp_length`, `home_ownership`, and `purpose`). The allowlist excludes loan status, target labels, lender-assigned grades, interest rates, recoveries, and repayment information.
 
-Numerical values use median imputation and standard scaling; categorical values use a dedicated missing category and one-hot encoding. These learned preprocessing steps are fitted only on the relevant training data. Unknown categories are ignored during transformation.
+The baseline uses standard scaling and requires complete numerical predictors. The expanded model uses median imputation and standard scaling for numerical columns, plus a dedicated missing category and one-hot encoding for categorical columns. I fit these steps on the relevant training data and ignore unseen categories during transformation. The engineered credit-history feature requires valid dates.
 
 The feature list is intended to represent borrower and loan information near origination. I have not independently confirmed when every field became available during underwriting. `credit_history_months` is calculated from `earliest_cr_line` to `issue_d`, so it measures credit history at loan issuance, not necessarily at application.
 
@@ -39,7 +39,7 @@ The feature list is intended to represent borrower and loan information near ori
 
 I compared baseline and expanded Logistic Regression with unweighted and class-balanced settings on 2013 validation data. Average Precision was the primary selection metric because Charged Off is the less frequent outcome. The expanded, unweighted configuration had the highest validation Average Precision (0.1943) among the four configurations. ROC-AUC, Brier score, and calibration diagnostics were secondary measures.
 
-The final candidate is expanded, unweighted Logistic Regression, fitted on all 43,470 training records from 2012. It uses `max_iter=2000`, `random_state=42`, and the default `lbfgs` solver. The final model is not calibrated, and I did not optimize a classification threshold. Separate sigmoid and isotonic experiments are supporting research; they use a smaller model-fitting sample and do not determine the final candidate.
+The final candidate is expanded, unweighted Logistic Regression, fitted on all 43,470 training records from 2012. Its settings include `max_iter=2000`, `random_state=42`, and the `lbfgs` solver. I used the model's uncalibrated probabilities and performed no threshold optimization. The separate sigmoid and isotonic experiments use a smaller model-fitting sample.
 
 For those calibration experiments, the classifier was fitted on January–August 2012 (23,209 records), calibrated on September–December 2012 (20,261), and evaluated on 2013. Brier scores were 0.1063 without calibration, 0.1053 with sigmoid calibration, and 0.1054 with isotonic calibration. Since this experiment used fewer model-fitting records than the final candidate, it does not establish that calibration would improve the full-year model.
 
@@ -63,4 +63,4 @@ Charged-off prevalence rose from 12.33% in 2013 to 13.73% in 2014. Because preva
 
 ## Limitations
 
-The results apply to historical loans with resolved outcomes. Outcome-selection bias, changes in borrower populations and lending conditions, and incomplete verification of feature timing limit generalization. The study does not establish performance for unresolved loans, new applicants, or future periods. It has not established fairness, operational suitability, or production readiness. These findings are not prospective default-risk estimates and should not guide real lending decisions.
+The results apply to historical loans with resolved outcomes. Outcome-selection bias, changes in borrower populations and lending conditions, and incomplete verification of feature timing limit generalization. I split by origination date using eventual outcomes from a later snapshot. The split therefore does not establish that the 2012 labels would have been available when the 2013 loans were issued. The study does not establish performance for unresolved loans, new applicants, or future periods. It has not established fairness, operational suitability, or production readiness. These findings are not prospective default-risk estimates and should not guide real lending decisions.

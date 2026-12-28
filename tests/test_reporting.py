@@ -93,9 +93,29 @@ def test_save_validation_report(tmp_path):
 def test_report_rejects_invalid_numeric_values(tmp_path):
     report = {"roc_auc": float("nan")}
     path = tmp_path / "invalid_report.json"
+    path.write_text("existing report", encoding="utf-8")
 
     with pytest.raises(ValueError):
         save_validation_report(report, path)
+
+    assert path.read_text(encoding="utf-8") == "existing report"
+
+
+@pytest.mark.parametrize(
+    ("filename", "report_type"),
+    [
+        ("final_evaluation_results.json", "chronological_validation"),
+        ("archived_results.json", "final_out_of_time_evaluation"),
+    ],
+)
+def test_report_writer_preserves_frozen_file(tmp_path, filename, report_type):
+    path = tmp_path / filename
+    path.write_bytes(b"frozen report")
+
+    with pytest.raises(FileExistsError):
+        save_validation_report({"report_type": report_type}, path)
+
+    assert path.read_bytes() == b"frozen report"
 
 
 def test_calculate_sha256(tmp_path):

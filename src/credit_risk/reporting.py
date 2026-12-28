@@ -17,6 +17,9 @@ from credit_risk.features import (
     EXPANDED_NUMERIC_FEATURES,
 )
 
+FROZEN_REPORT_NAME = "final_evaluation_results.json"
+FINAL_REPORT_TYPE = "final_out_of_time_evaluation"
+
 
 def get_environment_info() -> dict[str, str]:
     """Return software versions used for the experiment."""
@@ -99,13 +102,15 @@ def save_validation_report(
     report: dict,
     output_path: str | Path,
 ) -> None:
-    """Write the validation report as formatted JSON."""
+    """Write formatted JSON, requiring a new file for final evaluation reports."""
     path = Path(output_path)
+    content = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    frozen = path.resolve().name.casefold() == FROZEN_REPORT_NAME
+    mode = "x" if frozen or report.get("report_type") == FINAL_REPORT_TYPE else "w"
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with path.open("w", encoding="utf-8") as file:
-        json.dump(report, file, indent=2, allow_nan=False)
-        file.write("\n")
+    with path.open(mode, encoding="utf-8", newline="\n") as file:
+        file.write(content)
 
 
 def build_calibration_report(
@@ -185,7 +190,7 @@ def build_final_evaluation_report(
         "max_absolute_bin_gap",
     )
     return {
-        "report_type": "final_out_of_time_evaluation",
+        "report_type": FINAL_REPORT_TYPE,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": str(dataset_path),
         "dataset_sha256": calculate_sha256(dataset_path),

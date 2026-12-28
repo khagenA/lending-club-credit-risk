@@ -76,7 +76,7 @@ def test_main_uses_data_driven_partition_counts():
 
     with (
         patch(
-            "credit_risk.calibration_experiment.run_calibration_experiment",
+            "credit_risk.calibration_experiment._compare_calibration_methods",
             return_value=fake_results,
         ),
         patch(
@@ -91,7 +91,7 @@ def test_main_uses_data_driven_partition_counts():
             "credit_risk.calibration_experiment.save_validation_report"
         ) as save_report,
     ):
-        main()
+        main([])
 
     build_report.assert_called_once()
 
@@ -105,3 +105,12 @@ def test_main_uses_data_driven_partition_counts():
 
     save_report.assert_called_once()
     assert save_report.call_args.args[0] == {"report_type": "test"}
+
+
+@pytest.mark.parametrize("issue_month", ["Sep-2011", "Sep-2014", None])
+def test_calibration_rejects_mislabeled_or_missing_training_dates(issue_month):
+    data = make_sample_data()
+    data.loc[2, "issue_d"] = issue_month
+
+    with pytest.raises(ValueError, match="Issue year and split must match"):
+        split_calibration_data(data)
