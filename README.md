@@ -105,6 +105,12 @@ The Git tag `v1.0.0` identifies the portfolio release. The Python package in tha
 - `docs/audit.md` — project history and quality review.
 - `docs/next_steps.md` — completed milestones and future work.
 
+## License
+
+I license the repository's original software and documentation that I have the rights to license under the MIT License. [Read the license](LICENSE).
+
+Third-party datasets and materials are outside the scope of this license and remain subject to their own terms. [Data sources and licensing caveats](data/README.md).
+
 ## Author
 
 **Khagendra Adhikari, PhD**
